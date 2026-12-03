@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>تطبيق الطالب - مدرسة مصعب بن عمير الأساسية للبنين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f0f4f8; --card:#ffffff; --text:#1e293b; --text2:#64748b;
+--primary:#2563eb; --primary2:#1d4ed8; --accent:#f59e0b;
+--success:#16a34a; --danger:#dc2626; --border:#e2e8f0;
+--gem:#8b5cf6; --gold:#fbbf24; --xp:#06b6d4;
+--shadow:0 4px 20px rgba(0,0,0,.08); --shadow-lg:0 12px 40px rgba(0,0,0,.15);
+--radius:18px;
+}
+[data-theme="dark"]{
+--bg:#0f172a; --card:#1e293b; --text:#f1f5f9; --text2:#94a3b8;
+--primary:#3b82f6; --primary2:#2563eb; --border:#334155;
+--shadow:0 4px 20px rgba(0,0,0,.4); --shadow-lg:0 12px 40px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .3s,color .3s;overflow-x:hidden}
+button{font-family:'Cairo',sans-serif;cursor:pointer;border:none;outline:none}
+input{font-family:'Cairo',sans-serif}
+
+/* ===== شاشة البداية ===== */
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#1e3a8a,#2563eb 45%,#0ea5e9);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;transition:opacity .6s;padding:20px;text-align:center}
+#splash.hide{opacity:0;pointer-events:none}
+.school-logo{width:120px;height:120px;background:rgba(255,255,255,.15);border-radius:32px;display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:24px;box-shadow:0 8px 32px rgba(0,0,0,.25);backdrop-filter:blur(10px);animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.splash-title{color:#fff;font-size:26px;font-weight:900;margin-bottom:6px}
+.splash-sub{color:rgba(255,255,255,.85);font-size:15px;margin-bottom:40px}
+.start-btn{padding:15px 44px;border-radius:50px;font-size:18px;font-weight:800;background:#fff;color:#1d4ed8;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s}
+.start-btn:hover{transform:translateY(-2px)}
+.start-btn:active{transform:scale(.96)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:1100;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--card);border-radius:24px;width:100%;max-width:380px;padding:28px;box-shadow:var(--shadow-lg);animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-size:19px;font-weight:800;text-align:center;margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px}
+.name-input{width:100%;padding:14px 16px;border-radius:14px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;font-weight:700;margin-bottom:16px;outline:none;transition:border .2s}
+.name-input:focus{border-color:var(--primary)}
+.modal-btn{width:100%;padding:13px;border-radius:14px;background:var(--primary);color:#fff;font-weight:800;font-size:15px;transition:transform .15s}
+.modal-btn:active{transform:scale(.97)}
+
+/* ===== الهيكل العام ===== */
+#app{display:none;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#app.active{display:block}
+.topbar{position:sticky;top:0;z-index:100;background:var(--card);padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);border-bottom:1px solid var(--border)}
+.topbar-school{font-size:13px;font-weight:800;color:var(--primary);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#0ea5e9);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:17px;cursor:pointer;flex-shrink:0;overflow:hidden}
+.topbar-info{flex:1;min-width:0}
+.topbar-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.level-badge{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,var(--xp),#0891b2);color:#fff;font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px;margin-top:2px}
+.balance-group{display:flex;gap:8px;flex-shrink:0}
+.balance-pill{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:30px;padding:6px 13px;font-weight:800;font-size:14px}
+.balance-pill.gem{color:var(--gem)}
+.balance-pill.gold{color:#b45309}
+[data-theme="dark"] .balance-pill.gold{color:var(--gold)}
+.gem-icon{width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e9d5ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%236d28d9%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points=%224,24 18,8 24,24%22 fill=%22%23c4a1fa%22/%3E%3Cpolygon points=%2218,8 46,8 40,24 24,24%22 fill=%22%23ede0ff%22/%3E%3Cpolygon points=%2260,24 46,8 40,24%22 fill=%22%239d6bf0%22/%3E%3Cpolygon points=%224,24 24,24 32,58%22 fill=%22%238b52e0%22/%3E%3Cpolygon points=%2224,24 40,24 32,58%22 fill=%22%236d28d9%22/%3E%3Cpolygon points=%2240,24 60,24 32,58%22 fill=%22%234c1d95%22/%3E%3Cpolygon points=%224,24 18,8 46,8 60,24 32,58%22 fill=%22none%22 stroke=%22%233b0f7a%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M4 24H60M24 24L32 58M40 24L32 58M18 8L24 24M46 8L40 24%22 stroke=%22%23ffffff%22 stroke-opacity=%22.55%22 stroke-width=%221%22 fill=%22none%22/%3E%3Cpolygon points=%2220,11 30,11 26,19 22,19%22 fill=%22%23fff%22 fill-opacity=%22.7%22/%3E%3C/svg%3E") center/contain no-repeat;display:inline-block;flex-shrink:0;filter:drop-shadow(0 2px 2px rgba(76,29,149,.45))}
+.gold-icon{width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3CradialGradient id=%22r%22 cx=%2235%25%22 cy=%2228%25%22 r=%2280%25%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b0%22/%3E%3Cstop offset=%22.35%22 stop-color=%22%23f7c948%22/%3E%3Cstop offset=%22.75%22 stop-color=%22%23d49a1a%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a5a06%22/%3E%3C/radialGradient%3E%3ClinearGradient id=%22i%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b87b0c%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f3c23f%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffe989%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22s%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff6c2%22/%3E%3Cstop offset=%221%22 stop-color=%22%23c88a10%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2230%22 fill=%22%237a4d05%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2228.5%22 fill=%22url(%23r)%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2222.5%22 fill=%22url(%23i)%22 stroke=%22%238a5a06%22 stroke-width=%221.4%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2220%22 fill=%22none%22 stroke=%22%23fff3b0%22 stroke-opacity=%22.55%22 stroke-width=%22.8%22/%3E%3Cpolygon points=%2232.0,21.0 34.9,29.0 43.4,29.3 36.8,34.5 39.1,42.7 32.0,38.0 24.9,42.7 27.2,34.5 20.6,29.3 29.1,29.0%22 fill=%22url(%23s)%22 stroke=%22%238a5a06%22 stroke-width=%221%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M12 22 A24 24 0 0 1 30 8%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.75%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center/contain no-repeat;display:inline-block;flex-shrink:0;filter:drop-shadow(0 2px 2px rgba(122,77,5,.45))}
+
+.xp-bar-wrap{margin-top:5px}
+.xp-bar{height:6px;background:var(--border);border-radius:10px;overflow:hidden;width:150px;max-width:100%}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--xp),#22d3ee);border-radius:10px;transition:width .6s ease}
+.xp-label{font-size:10px;color:var(--text2);margin-top:2px;font-weight:700}
+
+/* ===== المحتوى ===== */
+.page{display:none;padding:18px;animation:fadeIn .3s ease;max-width:560px;margin:0 auto}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page-title{font-size:22px;font-weight:900;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+.card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:16px}
+.card-title{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+.hero-card{background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;border:none;position:relative;overflow:hidden}
+.hero-card::before{content:'';position:absolute;top:-40px;left:-40px;width:160px;height:160px;background:rgba(255,255,255,.1);border-radius:50%}
+.hero-card::after{content:'';position:absolute;bottom:-60px;right:-30px;width:180px;height:180px;background:rgba(255,255,255,.08);border-radius:50%}
+.hero-title{font-size:20px;font-weight:900;position:relative;z-index:1}
+.hero-sub{font-size:13px;opacity:.9;margin-top:4px;position:relative;z-index:1}
+.hero-stats{display:flex;gap:12px;margin-top:16px;position:relative;z-index:1}
+.hero-stat{flex:1;background:rgba(255,255,255,.15);border-radius:14px;padding:12px;text-align:center;backdrop-filter:blur(6px)}
+.hero-stat-num{font-size:22px;font-weight:900}
+.hero-stat-label{font-size:11px;opacity:.85}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quick-card{background:var(--card);border-radius:var(--radius);padding:20px 16px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:transform .2s;text-align:center}
+.quick-card:hover{transform:translateY(-4px)}
+.quick-card:active{transform:scale(.96)}
+.quick-icon{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
+.quick-name{font-weight:800;font-size:15px}
+.quick-desc{font-size:11px;color:var(--text2);margin-top:3px}
+
+.task-card{display:flex;gap:14px;align-items:center}
+.task-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.task-info{flex:1;min-width:0}
+.task-name{font-weight:800;font-size:15px}
+.task-desc{font-size:12px;color:var(--text2);margin:2px 0 8px}
+.task-progress{height:8px;background:var(--border);border-radius:10px;overflow:hidden}
+.task-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),#f97316);transition:width .5s}
+.task-fill.done{background:linear-gradient(90deg,var(--success),#22c55e)}
+.task-count{font-size:11px;font-weight:800;color:var(--text2);margin-top:4px}
+.task-reward{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#b45309;flex-shrink:0}
+[data-theme="dark"] .task-reward{color:var(--gold)}
+.task-check{width:28px;height:28px;border-radius:50%;background:var(--success);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;animation:pop .4s}
+.task-done-badge{font-size:11px;color:var(--success);font-weight:800}
+.new-day-btn{width:100%;padding:13px;border-radius:14px;background:var(--primary);color:#fff;font-weight:800;font-size:15px;margin-bottom:16px;transition:transform .15s}
+.new-day-btn:active{transform:scale(.97)}
+
+.game-card{display:flex;align-items:center;gap:16px;cursor:pointer;transition:transform .2s}
+.game-card:hover{transform:translateY(-3px)}
+.game-card:active{transform:scale(.98)}
+.game-icon{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
+.game-info{flex:1}
+.game-name{font-weight:900;font-size:17px}
+.game-desc{font-size:12px;color:var(--text2);margin-top:2px}
+.game-arrow{font-size:22px;color:var(--text2)}
+[dir="ltr"] .game-arrow{transform:scaleX(-1)}
+
+.game-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:none;flex-direction:column}
+.game-screen.active{display:flex}
+.game-header{background:var(--card);padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.game-header-title{font-weight:900;font-size:17px;flex:1}
+.game-close{width:38px;height:38px;border-radius:12px;background:var(--bg);font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.game-stats{display:flex;gap:8px}
+.game-stat-pill{background:var(--bg);border-radius:20px;padding:5px 13px;font-size:13px;font-weight:800;border:1px solid var(--border);white-space:nowrap}
+.game-body{flex:1;padding:22px;overflow-y:auto;max-width:560px;width:100%;margin:0 auto}
+.question-card{background:var(--card);border-radius:22px;padding:28px 22px;box-shadow:var(--shadow);border:1px solid var(--border);text-align:center;margin-bottom:20px}
+.question-text{font-size:20px;font-weight:800;line-height:1.7}
+.question-sub{font-size:26px;font-weight:900;color:var(--primary);margin-top:8px}
+.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer-btn{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:18px 12px;font-size:17px;font-weight:800;color:var(--text);transition:all .2s}
+.answer-btn:hover{border-color:var(--primary);transform:translateY(-2px)}
+.answer-btn.correct{background:var(--success)!important;border-color:var(--success)!important;color:#fff!important;animation:pulse .4s}
+.answer-btn.wrong{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important;animation:shake .4s}
+.answer-btn:disabled{opacity:.85;cursor:default}
+.answer-btn.removed{opacity:.25!important;text-decoration:line-through;transform:none!important;border-color:var(--border)!important}
+.lifelines{display:flex;gap:10px;margin-top:22px}
+.lifeline-btn{flex:1;padding:11px 6px;border-radius:14px;background:var(--card);border:2px solid var(--border);color:var(--text);font-weight:800;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .2s;line-height:1.3}
+.lifeline-btn .ll-icon{font-size:22px}
+.lifeline-btn:hover:not(:disabled){border-color:var(--primary);transform:translateY(-2px)}
+.lifeline-btn:active:not(:disabled){transform:scale(.95)}
+.lifeline-btn:disabled{opacity:.35;cursor:default}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.game-result{text-align:center;padding:40px 20px}
+.result-emoji{font-size:70px;margin-bottom:16px}
+.result-title{font-size:24px;font-weight:900;margin-bottom:8px}
+.result-sub{font-size:15px;color:var(--text2);margin-bottom:28px}
+.big-btn{padding:15px 40px;border-radius:50px;font-size:17px;font-weight:800;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;box-shadow:0 6px 20px rgba(37,99,235,.35);transition:transform .15s}
+.big-btn:active{transform:scale(.95)}
+.xp-gain{display:inline-flex;align-items:center;gap:6px;background:rgba(6,182,212,.12);color:var(--xp);font-weight:800;font-size:15px;padding:8px 18px;border-radius:30px;margin-top:14px}
+
+.profile-card{text-align:center;padding:28px 20px}
+.profile-avatar-large{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#0ea5e9);display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;font-weight:900;margin:0 auto 14px;overflow:hidden;box-shadow:0 8px 24px rgba(37,99,235,.3)}
+.profile-name{font-size:21px;font-weight:900;word-break:break-word}
+.profile-school{font-size:13px;color:var(--primary);font-weight:700;margin-top:6px}
+
+.student-id-card{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border:none;position:relative;overflow:hidden}
+.student-id-card::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;background:rgba(255,255,255,.06);border-radius:50%}
+.id-label{font-size:12px;opacity:.75;font-weight:700}
+.id-number{font-size:34px;font-weight:900;letter-spacing:6px;margin:6px 0;direction:ltr;text-align:start;unicode-bidi:isolate}
+.id-copy-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 18px;border-radius:30px;font-size:13px;font-weight:800;transition:background .2s;margin-top:6px}
+.id-copy-btn:hover{background:rgba(255,255,255,.25)}
+
+.level-title-card{background:linear-gradient(135deg,var(--xp),#0891b2);color:#fff;border:none}
+.level-big{font-size:26px;font-weight:900}
+.level-title-name{font-size:15px;font-weight:800;opacity:.95;margin-top:2px}
+.level-progress{margin-top:14px;background:rgba(255,255,255,.2);border-radius:12px;height:12px;overflow:hidden}
+.level-fill{height:100%;background:#fff;border-radius:12px;transition:width .6s}
+.level-xp-text{font-size:12px;margin-top:8px;font-weight:700;opacity:.9}
+
+.setting-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.setting-icon{width:42px;height:42px;border-radius:13px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.setting-info{flex:1}
+.setting-name{font-weight:800;font-size:15px}
+.setting-desc{font-size:11px;color:var(--text2)}
+.seg-control{display:flex;background:var(--bg);border-radius:12px;padding:3px;gap:3px}
+.seg-btn{padding:7px 14px;border-radius:10px;font-size:12px;font-weight:800;color:var(--text2);background:transparent;transition:all .2s;white-space:nowrap}
+.seg-btn.active{background:var(--card);color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.toggle{width:48px;height:27px;border-radius:20px;background:var(--border);position:relative;cursor:pointer;transition:background .25s;flex-shrink:0;direction:ltr}
+.toggle.on{background:var(--success)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .25s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(21px)}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;box-shadow:0 -4px 24px rgba(0,0,0,.1);z-index:200;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 9px;cursor:pointer;color:var(--text2);transition:color .2s;position:relative}
+.nav-item.active{color:var(--primary)}
+.nav-item.active::before{content:'';position:absolute;top:0;width:36px;height:3px;border-radius:0 0 6px 6px;background:var(--primary)}
+.nav-icon{font-size:23px;transition:transform .2s}
+.nav-item.active .nav-icon{transform:translateY(-2px)}
+.nav-label{font-size:11px;font-weight:800}
+
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:13px 26px;border-radius:40px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:all .35s;z-index:1200;box-shadow:var(--shadow-lg);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#levelup{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1300;padding:24px;backdrop-filter:blur(6px)}
+#levelup.show{display:flex}
+.levelup-card{background:linear-gradient(160deg,#1e3a8a,#2563eb,#06b6d4);border-radius:28px;padding:40px 32px;text-align:center;color:#fff;max-width:340px;width:100%;animation:pop .5s cubic-bezier(.34,1.56,.64,1);box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.levelup-emoji{font-size:64px;animation:bounce 1s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.levelup-title{font-size:24px;font-weight:900;margin:14px 0 6px}
+.levelup-sub{font-size:15px;opacity:.9;margin-bottom:8px}
+.levelup-level{font-size:34px;font-weight:900;background:rgba(255,255,255,.2);border-radius:16px;padding:8px 24px;display:inline-block;margin:8px 0 20px}
+
+/* ===== سلسلة الأيام وصندوق المفاجآت ===== */
+.streak-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.streak-title{font-weight:900;font-size:17px}
+.streak-count{white-space:nowrap;flex-shrink:0;font-weight:900;font-size:13px;background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;padding:4px 12px;border-radius:20px}
+.streak-sub{font-size:12px;color:var(--text2);margin-bottom:14px}
+.streak-row{display:flex;gap:6px;justify-content:space-between}
+.sk-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.sk-circle{width:100%;max-width:42px;aspect-ratio:1;border-radius:50%;background:var(--bg);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:var(--text2);transition:all .3s}
+.sk-day.done .sk-circle{background:linear-gradient(135deg,#f97316,#f59e0b);border-color:#f97316;color:#fff;box-shadow:0 4px 12px rgba(249,115,22,.4)}
+.sk-day.today .sk-circle{border-color:var(--primary);color:var(--primary);animation:pulse 1.6s infinite}
+.sk-day.chest .sk-circle{font-size:20px;border-color:#a855f7}
+.sk-day.chest.done .sk-circle{background:linear-gradient(135deg,#7c3aed,#c026d3);border-color:#a855f7;box-shadow:0 0 16px rgba(168,85,247,.7);animation:chestGlow 1.4s ease-in-out infinite}
+@keyframes chestGlow{0%,100%{box-shadow:0 0 10px rgba(168,85,247,.6)}50%{box-shadow:0 0 22px rgba(251,191,36,.95)}}
+.sk-reward{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#b45309}
+[data-theme="dark"] .sk-reward{color:var(--gold)}
+.streak-note{margin-top:14px;text-align:center;font-size:13px;font-weight:800;color:var(--text2)}
+#chestModal{position:fixed;inset:0;background:rgba(6,4,24,.88);display:none;align-items:center;justify-content:center;z-index:1350;padding:20px;backdrop-filter:blur(6px);overflow:hidden}
+#chestModal.show{display:flex}
+.chest-box{position:relative;text-align:center;color:#fff;max-width:340px;width:100%;padding:20px}
+.chest-rays-wrap{position:absolute;left:50%;top:42%;width:560px;height:560px;margin:-280px 0 0 -280px;opacity:0;transform:scale(.2);transition:all .9s cubic-bezier(.2,.8,.2,1);pointer-events:none;-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%)}
+.chest-rays{width:100%;height:100%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,215,0,.75) 0 7deg,rgba(168,85,247,.0) 7deg 18deg);animation:raysSpin 9s linear infinite}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
+.chest-box.open .chest-rays-wrap{opacity:1;transform:scale(1)}
+.chest-title{position:relative;z-index:2;font-size:22px;font-weight:900;margin-bottom:6px}
+.chest-emoji{position:relative;z-index:2;font-size:120px;line-height:1.2;filter:drop-shadow(0 0 28px rgba(251,191,36,.75));animation:chestFloat 2.2s ease-in-out infinite}
+@keyframes chestFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.chest-box.shaking .chest-emoji{animation:chestShake .45s infinite}
+@keyframes chestShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-12deg) scale(1.08)}40%{transform:rotate(12deg) scale(1.12)}60%{transform:rotate(-10deg) scale(1.16)}80%{transform:rotate(10deg) scale(1.2)}}
+.chest-box.open .chest-emoji{display:none}
+.chest-gem{position:relative;z-index:2;width:110px;height:110px;margin:10px auto;display:none;filter:drop-shadow(0 0 26px rgba(192,132,252,.95))}
+.chest-box.open .chest-gem{display:block;animation:chestPop .9s cubic-bezier(.34,1.56,.64,1)}
+@keyframes chestPop{0%{transform:scale(.2) rotate(-40deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.chest-legend{position:relative;z-index:2;font-weight:900;font-size:24px;letter-spacing:3px;background:linear-gradient(90deg,#fde68a,#f59e0b,#ffffff,#f59e0b,#fde68a);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite;opacity:0;margin-top:4px}
+@keyframes shimmer{to{background-position:200% center}}
+.chest-box.open .chest-legend{opacity:1;transition:opacity .6s .3s}
+.chest-num{position:relative;z-index:2;font-size:56px;font-weight:900;color:#e9d5ff;text-shadow:0 0 24px rgba(168,85,247,.9);opacity:0;min-height:72px}
+.chest-box.open .chest-num{opacity:1;transition:opacity .4s .4s}
+.chest-got{position:relative;z-index:2;font-size:15px;font-weight:800;opacity:0;margin-bottom:18px}
+.chest-box.open .chest-got{opacity:.95;transition:opacity .4s .6s}
+#chestBtn{position:relative;z-index:2}
+.chest-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:1360}
+.chest-flash.go{animation:chestFlash 1s ease-out}
+@keyframes chestFlash{0%{opacity:1}100%{opacity:0}}
+.confetti{position:fixed;width:10px;height:10px;z-index:1400;pointer-events:none;border-radius:2px}
+
+/* ===== المساعد الذكي (الدردشة) ===== */
+.chat-wrap{display:flex;flex-direction:column;gap:10px}
+.chat-bar{display:flex;align-items:center;gap:8px}
+.chat-bar .page-title{flex:1;min-width:0;margin:0;font-size:20px}
+.chat-icon-btn{height:40px;padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:800;font-size:13px;white-space:nowrap;transition:transform .15s}
+.chat-icon-btn:active{transform:scale(.95)}
+.chat-history{display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px;max-height:260px;overflow-y:auto}
+.chat-history.show{display:block}
+.chat-item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;cursor:pointer}
+.chat-item:hover{background:var(--bg)}
+.chat-item.active{background:rgba(37,99,235,.12)}
+.chat-item-title{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-item-btn{width:32px;height:32px;border-radius:10px;background:var(--bg);font-size:14px;flex-shrink:0;color:var(--text)}
+.chat-item-btn.armed{background:var(--danger);color:#fff}
+.chat-rename{flex:1;min-width:0;padding:6px 10px;border-radius:10px;border:2px solid var(--primary);background:var(--bg);color:var(--text);font-weight:700;font-size:14px;outline:none}
+.chat-empty-hist{text-align:center;color:var(--text2);font-size:13px;padding:14px}
+.chat-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:320px;overflow:hidden}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
+.chat-msg.user{align-self:flex-start;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;border-end-start-radius:6px}
+.chat-msg.bot{align-self:flex-end;background:var(--bg);border:1px solid var(--border);border-end-end-radius:6px}
+.chat-msg.err{align-self:stretch;max-width:100%;background:rgba(220,38,38,.1);border:1px solid var(--danger);color:var(--danger);font-weight:700;white-space:normal;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:14px}
+.chat-retry{background:var(--danger);color:#fff;border-radius:10px;padding:5px 12px;font-weight:800;font-size:12px}
+.chat-typing{display:inline-flex;gap:4px;align-items:center;height:22px}
+.chat-typing i{width:7px;height:7px;border-radius:50%;background:var(--text2);animation:chatDot 1.2s infinite}
+.chat-typing i:nth-child(2){animation-delay:.2s}
+.chat-typing i:nth-child(3){animation-delay:.4s}
+@keyframes chatDot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.chat-welcome{margin:auto;text-align:center;color:var(--text2);padding:20px;font-size:13px}
+.chat-welcome .cw-emoji{font-size:48px}
+.chat-welcome .cw-title{font-weight:900;font-size:17px;color:var(--text);margin:8px 0 4px}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--border)}
+.chat-input{flex:1;min-width:0;resize:none;max-height:120px;padding:11px 14px;border-radius:16px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-size:15px;line-height:1.6;outline:none}
+.chat-input:focus{border-color:var(--primary)}
+.chat-send{height:46px;min-width:70px;padding:0 16px;border-radius:16px;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;font-weight:800;font-size:14px;transition:transform .15s}
+.chat-send:active{transform:scale(.95)}
+.chat-send.stop{background:var(--danger)}
+.chat-note{font-size:11px;color:var(--text2);text-align:center}
+
+@media(max-width:400px){
+.answers-grid{grid-template-columns:1fr}
+.topbar-school{display:none}
+.id-number{font-size:28px;letter-spacing:4px}
+}
+</style>
+</head>
+<body>
+
+<!-- شاشة البداية -->
+<div id="splash">
+<div class="school-logo">🏫</div>
+<div class="splash-title" data-i18n="splashTitle">تطبيق الطالب</div>
+<div class="splash-sub" data-i18n="schoolFull">مدرسة مصعب بن عمير الأساسية للبنين</div>
+<button class="start-btn" onclick="onStart()" data-i18n="startBtn">🚀 ابدأ التعلم</button>
+</div>
+
+<!-- نافذة إدخال الاسم -->
+<div class="modal-overlay hidden" id="nameModal">
+<div class="modal">
+<div class="modal-title" data-i18n="modalTitle">👋 أهلًا بك!</div>
+<div class="modal-sub" data-i18n="modalSub">أدخل اسمك لإنشاء حسابك الخاص</div>
+<input class="name-input" id="studentNameInput" data-i18n-ph="namePh" placeholder="اسم الطالب" maxlength="40" autocomplete="off">
+<button class="modal-btn" onclick="createAccount()" data-i18n="createBtn">إنشاء الحساب ✨</button>
+</div>
+</div>
+
+<!-- التطبيق -->
+<div id="app">
+<div class="topbar">
+<div class="topbar-avatar" id="topAvatar" onclick="goTo('account')">👤</div>
+<div class="topbar-info">
+<div class="topbar-name" id="topName">—</div>
+<div class="level-badge">⭐ <span id="topLevel">Level 1</span></div>
+<div class="xp-bar-wrap">
+<div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+<div class="xp-label" id="xpLabel">XP: 0 / 100</div>
+</div>
+</div>
+<div class="topbar-school" data-i18n="schoolShort">🏫 مصعب بن عمير</div>
+<div class="balance-group">
+<div class="balance-pill gem"><span class="gem-icon"></span><span id="gemsCount">0</span></div>
+<div class="balance-pill gold"><span class="gold-icon"></span><span id="goldCount">0</span></div>
+</div>
+</div>
+
+<!-- الرئيسية -->
+<div class="page active" id="page-home">
+<div class="card hero-card">
+<div class="hero-title" id="heroGreeting">أهلًا بك!</div>
+<div class="hero-sub" data-i18n="heroSub">واصل التعلم والإنجاز اليوم 💪</div>
+<div class="hero-sub" id="heroStreak" style="font-weight:800"></div>
+<div class="hero-stats">
+<div class="hero-stat"><div class="hero-stat-num" id="statCorrect">0</div><div class="hero-stat-label" data-i18n="lblCorrect">إجابة صحيحة ✅</div></div>
+<div class="hero-stat"><div class="hero-stat-num" id="statTasks">0</div><div class="hero-stat-label" data-i18n="lblTasks">مهام مكتملة 📋</div></div>
+<div class="hero-stat"><div class="hero-stat-num" id="statLevel">1</div><div class="hero-stat-label" data-i18n="lblLevel">المستوى ⭐</div></div>
+</div>
+</div>
+<div class="quick-grid">
+<div class="quick-card" onclick="startGame('math')">
+<div class="quick-icon" style="background:rgba(37,99,235,.12)">🧮</div>
+<div class="quick-name" data-i18n="gMath">لعبة الرياضيات</div>
+<div class="quick-desc" data-i18n="qMathD">حل المسائل واجمع النقاط</div>
+</div>
+<div class="quick-card" onclick="startGame('arabic')">
+<div class="quick-icon" style="background:rgba(22,163,74,.12)">📖</div>
+<div class="quick-name" data-i18n="gArabic">لعبة العربية</div>
+<div class="quick-desc" data-i18n="qArabicD">أسئلة لغوية ممتعة</div>
+</div>
+<div class="quick-card" onclick="startGame('english')">
+<div class="quick-icon" style="background:rgba(236,72,153,.12)">🔤</div>
+<div class="quick-name" data-i18n="gEnglish">لعبة الإنجليزي</div>
+<div class="quick-desc" data-i18n="qEnglishD">صور وكلمات وجمل ممتعة</div>
+</div>
+<div class="quick-card" onclick="startGame('jordan')">
+<div class="quick-icon" style="background:rgba(220,38,38,.12)">🏛️</div>
+<div class="quick-name" data-i18n="gJordan">لعبة تاريخ الأردن</div>
+<div class="quick-desc" data-i18n="qJordanD">اكتشف تاريخ وطنك</div>
+</div>
+<div class="quick-card" onclick="startGame('general')">
+<div class="quick-icon" style="background:rgba(20,184,166,.12)">🧠</div>
+<div class="quick-name" data-i18n="gGeneral">لعبة معلومات عامة</div>
+<div class="quick-desc" data-i18n="qGeneralD">اختبر معلوماتك</div>
+</div>
+<div class="quick-card" onclick="startGame('islamic')">
+<div class="quick-icon" style="background:rgba(16,185,129,.12)">🕌</div>
+<div class="quick-name" data-i18n="gIslamic">لعبة التربية الإسلامية</div>
+<div class="quick-desc" data-i18n="qIslamicD">تعلّم دينك بمتعة</div>
+</div>
+<div class="quick-card" onclick="goTo('tasks')">
+<div class="quick-icon" style="background:rgba(245,158,11,.12)">📋</div>
+<div class="quick-name" data-i18n="tasksTitle">المهام اليومية</div>
+<div class="quick-desc" id="homeTasksSummary">—</div>
+</div>
+<div class="quick-card" onclick="goTo('account')">
+<div class="quick-icon" style="background:rgba(139,92,246,.12)">⚙️</div>
+<div class="quick-name" data-i18n="qAccount">حسابي</div>
+<div class="quick-desc" data-i18n="qAccountD">Student ID والإعدادات</div>
+</div>
+</div>
+</div>
+
+<!-- الألعاب -->
+<div class="page" id="page-games">
+<div class="page-title" data-i18n="gamesTitle">🎮 الألعاب التعليمية</div>
+<div class="page-sub" data-i18n="gamesSub">اختر لعبة وابدأ التعلم والمرح</div>
+<div class="card game-card" onclick="startGame('math')">
+<div class="game-icon" style="background:rgba(37,99,235,.12)">🧮</div>
+<div class="game-info"><div class="game-name" data-i18n="gMath">لعبة الرياضيات</div><div class="game-desc" data-i18n="gMathD">جمع، طرح، ضرب وقسمة — إجابات صحيحة = XP + Gold</div></div>
+<div class="game-arrow">‹</div>
+</div>
+<div class="card game-card" onclick="startGame('arabic')">
+<div class="game-icon" style="background:rgba(22,163,74,.12)">📖</div>
+<div class="game-info"><div class="game-name" data-i18n="gArabicFull">لعبة اللغة العربية</div><div class="game-desc" data-i18n="gArabicD">معاني الكلمات، القواعد، وترتيب الجمل</div></div>
+<div class="game-arrow">‹</div>
+</div>
+<div class="card game-card" onclick="startGame('english')">
+<div class="game-icon" style="background:rgba(236,72,153,.12)">🔤</div>
+<div class="game-info"><div class="game-name" data-i18n="gEnglishFull">لعبة اللغة الإنجليزية</div><div class="game-desc" data-i18n="gEnglishD">مفردات، ترجمة، أضداد وقواعد — مع مكافأة التتابع 🔥</div></div>
+<div class="game-arrow">‹</div>
+</div>
+<div class="card game-card" onclick="startGame('jordan')">
+<div class="game-icon" style="background:rgba(220,38,38,.12)">🏛️</div>
+<div class="game-info"><div class="game-name" data-i18n="gJordanFull">لعبة تاريخ الأردن</div><div class="game-desc" data-i18n="gJordanD">أسئلة عن تاريخ الأردن ومعالمه وشخصياته</div></div>
+<div class="game-arrow">‹</div>
+</div>
+<div class="card game-card" onclick="startGame('general')">
+<div class="game-icon" style="background:rgba(20,184,166,.12)">🧠</div>
+<div class="game-info"><div class="game-name" data-i18n="gGeneralFull">لعبة المعلومات العامة</div><div class="game-desc" data-i18n="gGeneralD">أسئلة متنوعة في العلوم والجغرافيا والحياة</div></div>
+<div class="game-arrow">‹</div>
+</div>
+<div class="card game-card" onclick="startGame('islamic')">
+<div class="game-icon" style="background:rgba(16,185,129,.12)">🕌</div>
+<div class="game-info"><div class="game-name" data-i18n="gIslamicFull">لعبة التربية الإسلامية</div><div class="game-desc" data-i18n="gIslamicD">أركان الإسلام والسيرة والقرآن والأخلاق</div></div>
+<div class="game-arrow">‹</div>
+</div>
+</div>
+
+<!-- المهام -->
+<div class="page" id="page-tasks">
+<div class="page-title" data-i18n="tasksTitleIcon">📋 المهام اليومية</div>
+<div class="page-sub" id="tasksDate">—</div>
+<div class="page-sub" id="tasksCountdown" style="margin-top:-12px;font-weight:800;color:var(--primary)"></div>
+<div class="card" id="streakCard"></div>
+<button class="new-day-btn" id="newTasksBtn" onclick="onNewTasks()" data-i18n="newTasks">🔄 مهام جديدة</button>
+<div id="tasksList"></div>
+</div>
+
+<!-- الحساب -->
+<div class="page" id="page-account">
+<div class="page-title" data-i18n="accTitle">👤 حسابي</div>
+<div class="page-sub" data-i18n="accSub">معلوماتك وإعداداتك</div>
+<div class="card profile-card">
+<div class="profile-avatar-large" id="profileAvatar">👤</div>
+<div class="profile-name" id="profileName">—</div>
+<div class="profile-school" data-i18n="schoolFullIcon">🏫 مدرسة مصعب بن عمير الأساسية للبنين</div>
+</div>
+
+<div class="card student-id-card">
+<div class="id-label" data-i18n="idLabel">🎓 Student ID — رقم الطالب الخاص</div>
+<div class="id-number" id="studentIdDisplay">0000</div>
+<button class="id-copy-btn" onclick="copyStudentId()" data-i18n="copyId">📋 نسخ الرقم</button>
+</div>
+
+<div class="card level-title-card">
+<div class="level-big" id="levelBig">Level 1</div>
+<div class="level-title-name" id="levelTitleName">🌱 مبتدئ</div>
+<div class="level-progress"><div class="level-fill" id="levelFill" style="width:0%"></div></div>
+<div class="level-xp-text" id="levelXpText">XP: 0 / 100</div>
+</div>
+
+<div class="card">
+<div class="card-title" data-i18n="lang">🌐 اللغة</div>
+<div class="setting-row">
+<div class="setting-icon">🗣️</div>
+<div class="setting-info"><div class="setting-name" data-i18n="langApp">لغة التطبيق</div><div class="setting-desc" data-i18n="langAppD">تغيير لغة جميع النصوص</div></div>
+<div class="seg-control">
+<button class="seg-btn active" id="langAr" onclick="setLang('ar')">العربية</button>
+<button class="seg-btn" id="langEn" onclick="setLang('en')">English</button>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="card-title" data-i18n="light">🎨 الإضاءة</div>
+<div class="setting-row">
+<div class="setting-icon">☀️</div>
+<div class="setting-info"><div class="setting-name" data-i18n="dayMode">الوضع النهاري</div></div>
+<div class="toggle" id="tgLight" onclick="setTheme('light')"></div>
+</div>
+<div class="setting-row">
+<div class="setting-icon">🌙</div>
+<div class="setting-info"><div class="setting-name" data-i18n="nightMode">الوضع الليلي</div></div>
+<div class="toggle" id="tgDark" onclick="setTheme('dark')"></div>
+</div>
+<div class="setting-row">
+<div class="setting-icon">📱</div>
+<div class="setting-info"><div class="setting-name" data-i18n="autoMode">تلقائي (حسب الجهاز)</div></div>
+<div class="toggle" id="tgAuto" onclick="setTheme('auto')"></div>
+</div>
+</div>
+<div class="card">
+<div class="card-title" data-i18n="sound">🔊 الصوت</div>
+<div class="setting-row">
+<div class="setting-icon">🔔</div>
+<div class="setting-info"><div class="setting-name" data-i18n="soundApp">أصوات التطبيق</div><div class="setting-desc" data-i18n="soundAppD">الضغط، الفوز، المكافآت</div></div>
+<div class="toggle on" id="tgSound" onclick="toggleSound()"></div>
+</div>
+</div>
+</div>
+
+<!-- المساعد الذكي -->
+<div class="page" id="page-chat">
+<div class="chat-wrap">
+<div class="chat-bar">
+<div class="page-title" data-i18n="chatTitle">🤖 المساعد الذكي</div>
+<button class="chat-icon-btn" onclick="chatToggleHist()" data-i18n="chatHistory">📚 المحادثات</button>
+<button class="chat-icon-btn" onclick="chatNew()" data-i18n="chatNew">➕ جديدة</button>
+</div>
+<div class="chat-history" id="chatHist"></div>
+<div class="chat-box">
+<div class="chat-messages" id="chatMsgs" aria-live="polite"></div>
+<div class="chat-input-row">
+<textarea class="chat-input" id="chatInput" rows="1" maxlength="2000" dir="auto" data-i18n-ph="chatPlaceholder" placeholder="اكتب سؤالك هنا..."></textarea>
+<button class="chat-send" id="chatSendBtn" onclick="chatSendOrStop()">إرسال</button>
+</div>
+</div>
+<div class="chat-note" data-i18n="chatNote">المساعد للتعلّم فقط ولا يمنح جواهر أو جولد</div>
+</div>
+</div>
+
+<!-- شريط التنقل -->
+<div class="bottom-nav">
+<div class="nav-item active" data-page="home" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label" data-i18n="navHome">الرئيسية</div></div>
+<div class="nav-item" data-page="games" onclick="goTo('games')"><div class="nav-icon">🎮</div><div class="nav-label" data-i18n="navGames">الألعاب</div></div>
+<div class="nav-item" data-page="tasks" onclick="goTo('tasks')"><div class="nav-icon">📋</div><div class="nav-label" data-i18n="navTasks">المهام</div></div>
+<div class="nav-item" data-page="chat" onclick="goTo('chat')"><div class="nav-icon">🤖</div><div class="nav-label" data-i18n="navChat">المساعد</div></div>
+<div class="nav-item" data-page="account" onclick="goTo('account')"><div class="nav-icon">👤</div><div class="nav-label" data-i18n="navAccount">الحساب</div></div>
+</div>
+</div>
+
+<!-- شاشة اللعبة -->
+<div class="game-screen" id="gameScreen">
+<div class="game-header">
+<button class="game-close" onclick="closeGame()" aria-label="close">✕</button>
+<div class="game-header-title" id="gameTitle">—</div>
+<div class="game-stats">
+<div class="game-stat-pill" id="gameQCount">1</div>
+<div class="game-stat-pill" id="gameScore">✅ 0</div>
+</div>
+</div>
+<div class="game-body" id="gameBody"></div>
+</div>
+
+<!-- احتفال المستوى -->
+<div id="levelup">
+<div class="levelup-card">
+<div class="levelup-emoji">🎉</div>
+<div class="levelup-title" data-i18n="congrats">مبروك!</div>
+<div class="levelup-sub" data-i18n="reachedTo">ارتقيت إلى</div>
+<div class="levelup-level" id="levelupLevel">Level 2</div>
+<div class="levelup-sub" id="levelupTitle">🌱 مبتدئ</div>
+<button class="big-btn" style="margin-top:16px" onclick="closeLevelUp()" data-i18n="continueBtn">متابعة 🚀</button>
+</div>
+</div>
+
+<div id="chestModal" onclick="if(event.target===this)chestBackdrop()">
+<div class="chest-box" id="chestBox">
+<div class="chest-rays-wrap"><div class="chest-rays"></div></div>
+<div class="chest-title" id="chestTitle"></div>
+<div class="chest-emoji" id="chestEmoji">🎁</div>
+<div class="chest-gem gem-icon" id="chestGem"></div>
+<div class="chest-legend" id="chestLegend"></div>
+<div class="chest-num" id="chestNum" dir="ltr"></div>
+<div class="chest-got" id="chestGot"></div>
+<button class="big-btn" id="chestBtn" onclick="chestAction()"></button>
+</div>
+</div>
+<div class="chest-flash" id="chestFlash"></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================
+تطبيق الطالب — مدرسة مصعب بن عمير الأساسية للبنين
+===================================================== */
+
+let state = null;
+let currentGame = null;
+let gameQuestions = [];
+let gameIndex = 0;
+let gameCorrect = 0;
+let gameTimer = null;
+let gameStreak = 0, gameBonus = 0;
+let gameLifelines = {fifty:false, skip:false, swap:false};
+let gameUsedSigs = new Set();
+let gameLocked = false;
+let toastTimer = null;
+let newTasksArmed = false, newTasksTimer = null;
+
+const DB_KEY = 'musab_student_v2';
+const IDS_KEY = 'musab_student_ids_v2';
+const COUNTER_KEY = 'musab_student_counter_v2';
+
+const $ = id => document.getElementById(id);
+const rand = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+function shuffle(arr){
+const a = [...arr];
+for(let i=a.length-1;i>0;i--){ const j = rand(0,i); [a[i],a[j]] = [a[j],a[i]]; }
+return a;
+}
+/* ---------- التوقيت: دائمًا بتوقيت الأردن (Asia/Amman) ---------- */
+const TZ = 'Asia/Amman';
+const pad2 = n => String(n).padStart(2,'0');
+function jordanParts(d){
+d = d || new Date();
+try{
+const f = new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const o = {};
+f.formatToParts(d).forEach(p=>{ o[p.type] = p.value; });
+return {y:+o.year, m:+o.month, d:+o.day, h:(+o.hour)%24, mi:+o.minute, s:+o.second};
+}catch(e){ // احتياطي: الأردن UTC+3
+const x = new Date(d.getTime() + 3*3600*1000);
+return {y:x.getUTCFullYear(), m:x.getUTCMonth()+1, d:x.getUTCDate(), h:x.getUTCHours(), mi:x.getUTCMinutes(), s:x.getUTCSeconds()};
+}
+}
+function todayStr(){ const p = jordanParts(); return p.y+'-'+pad2(p.m)+'-'+pad2(p.d); }
+function secondsToRefresh(){ const p = jordanParts(); return 86400 - (p.h*3600 + p.mi*60 + p.s); }
+function updateCountdown(){
+const el = $('tasksCountdown');
+if(!el) return;
+const s = Math.max(0, secondsToRefresh());
+const txt = pad2(Math.floor(s/3600))+':'+pad2(Math.floor(s%3600/60))+':'+pad2(s%60);
+el.textContent = t('tasksRefreshIn',{t:txt});
+}
+let dailyTimerStarted = false;
+function startDailyTimer(){
+if(dailyTimerStarted) return;
+dailyTimerStarted = true;
+setInterval(()=>{
+if(!state) return;
+if(state.tasksDate !== todayStr()){
+normalizeStreak();
+generateDailyTasks(false);
+toast(t('tasksRefreshed'));
+}
+updateCountdown();
+}, 1000);
+}
+
+/* ---------- تخزين آمن ---------- */
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+function defaultSettings(){ return {lang:'ar', theme:'auto', sound:true}; }
+function saveState(){ if(state) lsSet(DB_KEY, JSON.stringify(state)); }
+function loadState(){
+try{
+const s = JSON.parse(lsGet(DB_KEY));
+if(!s || !s.user || !s.studentId) return null;
+s.gems = +s.gems||0; s.gold = +s.gold||0; s.xp = +s.xp||0;
+s.level = calcLevel(s.xp);
+s.totalCorrect = +s.totalCorrect||0; s.tasksCompleted = +s.tasksCompleted||0;
+s.dailyTasks = Array.isArray(s.dailyTasks) ? s.dailyTasks.filter(t=>TASK_POOL.some(p=>p.id===t.id)) : [];
+s.gameStats = s.gameStats || {};
+s.streak = Object.assign({count:0, lastDate:null, chestReady:false, totalChests:0}, s.streak||{});
+s.streak.count = Math.max(0, Math.min(7, +s.streak.count||0));
+['math','arabic','english','jordan','general','islamic'].forEach(g=>{ s.gameStats[g] = s.gameStats[g] || {played:0,correct:0}; });
+s.settings = Object.assign(defaultSettings(), s.settings||{});
+return s;
+}catch(e){ return null; }
+}
+
+/* =====================================================
+الترجمة
+===================================================== */
+const I18N = {
+ar:{
+splashTitle:'تطبيق الطالب', schoolFull:'مدرسة مصعب بن عمير الأساسية للبنين', schoolFullIcon:'🏫 مدرسة مصعب بن عمير الأساسية للبنين',
+startBtn:'🚀 ابدأ التعلم', modalTitle:'👋 أهلًا بك!', modalSub:'أدخل اسمك لإنشاء حسابك الخاص', namePh:'اسم الطالب', createBtn:'إنشاء الحساب ✨',
+schoolShort:'🏫 مصعب بن عمير', heroSub:'واصل التعلم والإنجاز اليوم 💪',
+lblCorrect:'إجابة صحيحة ✅', lblTasks:'مهام مكتملة 📋', lblLevel:'المستوى ⭐',
+gMath:'لعبة الرياضيات', gArabic:'لعبة العربية', gArabicFull:'لعبة اللغة العربية',
+qMathD:'حل المسائل واجمع النقاط', qArabicD:'أسئلة لغوية ممتعة',
+tasksTitle:'المهام اليومية', tasksTitleIcon:'📋 المهام اليومية', qAccount:'حسابي', qAccountD:'Student ID والإعدادات',
+gamesTitle:'🎮 الألعاب التعليمية', gamesSub:'اختر لعبة وابدأ التعلم والمرح',
+gMathD:'جمع، طرح، ضرب وقسمة — إجابات صحيحة = XP + Gold', gArabicD:'معاني الكلمات، القواعد، وترتيب الجمل',
+newTasks:'🔄 مهام جديدة', accTitle:'👤 حسابي', accSub:'معلوماتك وإعداداتك',
+idLabel:'🎓 Student ID — رقم الطالب الخاص', copyId:'📋 نسخ الرقم',
+lang:'🌐 اللغة', langApp:'لغة التطبيق', langAppD:'تغيير لغة جميع النصوص',
+light:'🎨 الإضاءة', dayMode:'الوضع النهاري', nightMode:'الوضع الليلي', autoMode:'تلقائي (حسب الجهاز)',
+sound:'🔊 الصوت', soundApp:'أصوات التطبيق', soundAppD:'الضغط، الفوز، المكافآت',
+navHome:'الرئيسية', navGames:'الألعاب', navTasks:'المهام', navAccount:'الحساب',
+congrats:'مبروك!', reachedTo:'ارتقيت إلى', continueBtn:'متابعة 🚀',
+pageTitle:'تطبيق الطالب - مدرسة مصعب بن عمير الأساسية للبنين',
+greetMorning:'صباح الخير يا بطل! ☀️', greetDay:'نهارك سعيد! 🌤️', greetEve:'مساء الخير! 🌙',
+lv0:'🌱 مبتدئ', lv10:'🌟 مجتهد', lv25:'📚 متعلم نشيط', lv50:'🏆 طالب متميز', lv75:'💎 عبقري المدرسة', lv100:'👑 أسطورة مصعب بن عمير',
+maxLevel:'أعلى مستوى! 👑', maxLevelXp:'XP: {xp} — أعلى مستوى!',
+noTasks:'لا توجد مهام اليوم', noTasksShort:'لا مهام اليوم', tasksSummary:'{d} من {t} مكتملة', taskDone:'✓ مكتملة', taskCount:'{p} من {t}',
+invalidName:'⚠️ أدخل اسمًا صحيحًا', accountCreated:'🎓 تم إنشاء حسابك! رقمك: {id}',
+copied:'تم نسخ الرقم {id} 📋', copyFail:'تعذّر النسخ — الرقم: {id}',
+newTasksMade:'تم إنشاء مهام جديدة! 📋', confirmReplace:'اضغط مرة أخرى لاستبدال المهام غير المكتملة',
+taskComplete:'🎉 أتممت "{n}"! +{r} جولد', xpGain:'✨ +{n} XP — {r}', correctReason:'إجابة صحيحة',
+gameMath:'🧮 الرياضيات', gameArabic:'📖 اللغة العربية', qNum:'سؤال {i} / {n}',
+mathQ:'كم يساوي؟', great:'ممتاز! أداء رائع', good:'أحسنت! عمل جيد', retry:'حاول مرة أخرى، أنت تستطيع!',
+resultSub:'أجبت إجابة صحيحة على {c} من {n} أسئلة', goldEarned:'🪙 +{g} جولد', gemEarned:'💎 +1 جوهرة — أداء متميز!',
+playAgain:'🔄 العب مجددًا', exit:'خروج',
+task_math4_n:'مهمة الرياضيات', task_math4_d:'حل 4 مسائل صحيحة في لعبة الرياضيات',
+task_math7_n:'تحدي الرياضيات', task_math7_d:'حل 7 مسائل صحيحة في لعبة الرياضيات',
+task_arb3_n:'مهمة اللغة العربية', task_arb3_d:'حل 3 أسئلة صحيحة في لعبة العربية',
+task_arb5_n:'تحدي اللغة العربية', task_arb5_d:'حل 5 أسئلة صحيحة في لعبة العربية',
+task_mix6_n:'مهمة متنوعة', task_mix6_d:'حل 6 أسئلة صحيحة في أي لعبة',
+task_mix10_n:'تحدي اليوم الكبير', task_mix10_d:'حل 10 أسئلة صحيحة في أي لعبة',
+task_eng3_n:'مهمة الإنجليزي', task_eng3_d:'حل 3 أسئلة صحيحة في لعبة الإنجليزي',
+task_eng5_n:'تحدي الإنجليزي', task_eng5_d:'حل 5 أسئلة صحيحة في لعبة الإنجليزي',
+gEnglish:'لعبة الإنجليزي', gEnglishFull:'لعبة اللغة الإنجليزية', qEnglishD:'صور وكلمات وجمل ممتعة',
+gEnglishD:'مفردات، ترجمة، أضداد وقواعد — مع مكافأة التتابع 🔥', gameEnglish:'🔤 اللغة الإنجليزية',
+engWhatIs:'ماذا تُسمّى هذه الصورة بالإنجليزية؟', engTranslateAr:'ما معنى هذه الكلمة بالعربية؟',
+engTranslateEn:'كيف تقول هذه الكلمة بالإنجليزية؟', engOpposite:'ما عكس هذه الكلمة؟',
+engComplete:'أكمل الكلمة بالحرف الناقص', engChoose:'اختر الكلمة الصحيحة لإكمال الجملة',
+comboBonus:'🔥 مكافأة التتابع: +{b} جولد',
+gJordan:'لعبة تاريخ الأردن', gJordanFull:'لعبة تاريخ الأردن', qJordanD:'اكتشف تاريخ وطنك',
+gJordanD:'أسئلة عن تاريخ الأردن ومعالمه وشخصياته', gameJordan:'🏛️ تاريخ الأردن',
+gGeneral:'لعبة معلومات عامة', gGeneralFull:'لعبة المعلومات العامة', qGeneralD:'اختبر معلوماتك',
+gGeneralD:'أسئلة متنوعة في العلوم والجغرافيا والحياة', gameGeneral:'🧠 معلومات عامة',
+chestWord:'صندوق',
+streakTitle:'🔥 سلسلة الأيام', streakDays:'{n} / 7 أيام',
+streakSub:'أكمل مهمة واحدة على الأقل كل يوم. الأيام 1–6 جولد، واليوم السابع صندوق!',
+streakOpen:'🎁 افتح الصندوق', streakDoneToday:'✅ أكملت اليوم — عُد غدًا للمتابعة!', streakNeedTask:'أكمل مهمة واحدة اليوم لتكسب جولد وتكمل السلسلة',
+streakGoldToast:'🔥 اليوم {n} من السلسلة! +{g} جولد', streakChestToast:'🎁 7 أيام متتالية! الصندوق جاهز',
+homeStreak:'🔥 سلسلة: {n} / 7 أيام',
+chestTitle:'🎁 صندوق', chestLegendary:'✦ أسطوري ✦', chestGot:'حصلت على {n} جواهر!', chestOpenBtn:'افتح الصندوق ✨', chestAwesome:'رائع! 🎉',
+llFifty:'حذف إجابتين', llSkip:'تخطي', llSwap:'تغيير السؤال',
+tasksRefreshIn:'⏰ تتجدد المهام بعد {t} (12 منتصف الليل بتوقيت الأردن)', tasksRefreshed:'🔔 تم تجديد مهام اليوم!',
+task_jo3_n:'مهمة تاريخ الأردن', task_jo3_d:'حل 3 أسئلة صحيحة في لعبة تاريخ الأردن',
+task_jo5_n:'تحدي تاريخ الأردن', task_jo5_d:'حل 5 أسئلة صحيحة في لعبة تاريخ الأردن',
+task_gen3_n:'مهمة المعلومات العامة', task_gen3_d:'حل 3 أسئلة صحيحة في لعبة المعلومات العامة',
+task_gen5_n:'تحدي المعلومات العامة', task_gen5_d:'حل 5 أسئلة صحيحة في لعبة المعلومات العامة',
+gIslamic:'لعبة التربية الإسلامية', gIslamicFull:'لعبة التربية الإسلامية', qIslamicD:'تعلّم دينك بمتعة',
+gIslamicD:'أركان الإسلام والسيرة والقرآن والأخلاق', gameIslamic:'🕌 التربية الإسلامية',
+task_isl3_n:'مهمة التربية الإسلامية', task_isl3_d:'حل 3 أسئلة صحيحة في لعبة التربية الإسلامية',
+task_isl5_n:'تحدي التربية الإسلامية', task_isl5_d:'حل 5 أسئلة صحيحة في لعبة التربية الإسلامية',
+navChat:'المساعد', chatTitle:'🤖 المساعد الذكي', chatNew:'➕ جديدة', chatHistory:'📚 المحادثات',
+chatPlaceholder:'اكتب سؤالك هنا...', chatSendBtn:'إرسال ➤', chatStopBtn:'⏹ إيقاف',
+chatWelcomeTitle:'أهلًا! أنا مساعدك الذكي', chatWelcomeSub:'اسألني عن دروسك وواجباتك وأي شيء تحب أن تتعلمه',
+chatNote:'المساعد للتعلّم فقط ولا يمنح جواهر أو جولد', chatNoHist:'لا توجد محادثات سابقة', chatUntitled:'محادثة جديدة',
+chatRenameT:'إعادة تسمية', chatDeleteT:'حذف', chatDelConfirm:'اضغط مرة أخرى لحذف المحادثة',
+chatError:'⚠️ تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول مرة أخرى.', chatOffline:'⚠️ لا يوجد اتصال بالإنترنت.',
+chatEmpty:'⚠️ لم يصل رد من المساعد. حاول مرة أخرى.', chatRetry:'🔁 إعادة المحاولة'
+},
+en:{
+splashTitle:'Student App', schoolFull:'Musab bin Umair Basic School for Boys', schoolFullIcon:'🏫 Musab bin Umair Basic School for Boys',
+startBtn:'🚀 Start Learning', modalTitle:'👋 Welcome!', modalSub:'Enter your name to create your account', namePh:'Student name', createBtn:'Create Account ✨',
+schoolShort:'🏫 Musab bin Umair', heroSub:'Keep learning and achieving today 💪',
+lblCorrect:'Correct ✅', lblTasks:'Tasks done 📋', lblLevel:'Level ⭐',
+gMath:'Math Game', gArabic:'Arabic Game', gArabicFull:'Arabic Language Game',
+qMathD:'Solve problems, earn points', qArabicD:'Fun language questions',
+tasksTitle:'Daily Tasks', tasksTitleIcon:'📋 Daily Tasks', qAccount:'My Account', qAccountD:'Student ID & settings',
+gamesTitle:'🎮 Educational Games', gamesSub:'Pick a game and start learning',
+gMathD:'Add, subtract, multiply, divide — correct answers = XP + Gold', gArabicD:'Word meanings, grammar and sentence order',
+newTasks:'🔄 New Tasks', accTitle:'👤 My Account', accSub:'Your info and settings',
+idLabel:'🎓 Student ID — your personal number', copyId:'📋 Copy number',
+lang:'🌐 Language', langApp:'App language', langAppD:'Change the language of all text',
+light:'🎨 Appearance', dayMode:'Light mode', nightMode:'Dark mode', autoMode:'Auto (follow device)',
+sound:'🔊 Sound', soundApp:'App sounds', soundAppD:'Taps, wins, rewards',
+navHome:'Home', navGames:'Games', navTasks:'Tasks', navAccount:'Account',
+congrats:'Congratulations!', reachedTo:'You reached', continueBtn:'Continue 🚀',
+pageTitle:'Student App - Musab bin Umair Basic School for Boys',
+greetMorning:'Good morning, champ! ☀️', greetDay:'Have a great day! 🌤️', greetEve:'Good evening! 🌙',
+lv0:'🌱 Beginner', lv10:'🌟 Hard worker', lv25:'📚 Active learner', lv50:'🏆 Outstanding student', lv75:'💎 School genius', lv100:'👑 Musab bin Umair legend',
+maxLevel:'Max level! 👑', maxLevelXp:'XP: {xp} — Max level!',
+noTasks:'No tasks today', noTasksShort:'No tasks today', tasksSummary:'{d} of {t} done', taskDone:'✓ Done', taskCount:'{p} of {t}',
+invalidName:'⚠️ Enter a valid name', accountCreated:'🎓 Account created! Your ID: {id}',
+copied:'ID {id} copied 📋', copyFail:'Copy failed — ID: {id}',
+newTasksMade:'New tasks created! 📋', confirmReplace:'Tap again to replace unfinished tasks',
+taskComplete:'🎉 Completed "{n}"! +{r} gold', xpGain:'✨ +{n} XP — {r}', correctReason:'Correct answer',
+gameMath:'🧮 Math', gameArabic:'📖 Arabic Language', qNum:'Question {i} / {n}',
+mathQ:'What is the result?', great:'Excellent! Great job', good:'Well done! Good work', retry:'Try again, you can do it!',
+resultSub:'You answered {c} of {n} questions correctly', goldEarned:'🪙 +{g} gold', gemEarned:'💎 +1 gem — outstanding!',
+playAgain:'🔄 Play again', exit:'Exit',
+task_math4_n:'Math Task', task_math4_d:'Solve 4 problems correctly in the math game',
+task_math7_n:'Math Challenge', task_math7_d:'Solve 7 problems correctly in the math game',
+task_arb3_n:'Arabic Task', task_arb3_d:'Answer 3 questions correctly in the Arabic game',
+task_arb5_n:'Arabic Challenge', task_arb5_d:'Answer 5 questions correctly in the Arabic game',
+task_mix6_n:'Mixed Task', task_mix6_d:'Answer 6 questions correctly in any game',
+task_mix10_n:'Big Daily Challenge', task_mix10_d:'Answer 10 questions correctly in any game',
+task_eng3_n:'English Task', task_eng3_d:'Answer 3 questions correctly in the English game',
+task_eng5_n:'English Challenge', task_eng5_d:'Answer 5 questions correctly in the English game',
+gEnglish:'English Game', gEnglishFull:'English Language Game', qEnglishD:'Fun pictures, words and sentences',
+gEnglishD:'Vocabulary, translation, opposites and grammar — with combo bonus 🔥', gameEnglish:'🔤 English',
+engWhatIs:'What is this in English?', engTranslateAr:'What does this word mean in Arabic?',
+engTranslateEn:'How do you say this word in English?', engOpposite:'What is the opposite?',
+engComplete:'Complete the word with the missing letter', engChoose:'Choose the correct word to complete the sentence',
+comboBonus:'🔥 Combo bonus: +{b} gold',
+gJordan:'Jordan History Game', gJordanFull:'Jordan History Game', qJordanD:'Discover your homeland’s history',
+gJordanD:'Questions about Jordan’s history, landmarks and leaders', gameJordan:'🏛️ Jordan History',
+gGeneral:'General Knowledge Game', gGeneralFull:'General Knowledge Game', qGeneralD:'Test your knowledge',
+gGeneralD:'Mixed questions about science, geography and life', gameGeneral:'🧠 General Knowledge',
+chestWord:'Chest',
+streakTitle:'🔥 Daily Streak', streakDays:'{n} / 7 days',
+streakSub:'Complete at least one task every day. Days 1–6 give gold, day 7 gives a chest!',
+streakOpen:'🎁 Open the chest', streakDoneToday:'✅ Done for today — come back tomorrow!', streakNeedTask:'Complete one task today to earn gold and continue the streak',
+streakGoldToast:'🔥 Streak day {n}! +{g} gold', streakChestToast:'🎁 7 days in a row! Your chest is ready',
+homeStreak:'🔥 Streak: {n} / 7 days',
+chestTitle:'🎁 Chest', chestLegendary:'✦ LEGENDARY ✦', chestGot:'You got {n} gems!', chestOpenBtn:'Open the chest ✨', chestAwesome:'Awesome! 🎉',
+llFifty:'Remove 2', llSkip:'Skip', llSwap:'Change question',
+tasksRefreshIn:'⏰ Tasks refresh in {t} (midnight, Jordan time)', tasksRefreshed:'🔔 Today’s tasks have been refreshed!',
+task_jo3_n:'Jordan History Task', task_jo3_d:'Answer 3 questions correctly in the Jordan History game',
+task_jo5_n:'Jordan History Challenge', task_jo5_d:'Answer 5 questions correctly in the Jordan History game',
+task_gen3_n:'General Knowledge Task', task_gen3_d:'Answer 3 questions correctly in the General Knowledge game',
+task_gen5_n:'General Knowledge Challenge', task_gen5_d:'Answer 5 questions correctly in the General Knowledge game',
+gIslamic:'Islamic Education Game', gIslamicFull:'Islamic Education Game', qIslamicD:'Learn your faith with fun',
+gIslamicD:'Pillars of Islam, the Seerah, the Quran and manners', gameIslamic:'🕌 Islamic Education',
+task_isl3_n:'Islamic Education Task', task_isl3_d:'Answer 3 questions correctly in the Islamic Education game',
+task_isl5_n:'Islamic Education Challenge', task_isl5_d:'Answer 5 questions correctly in the Islamic Education game',
+navChat:'Assistant', chatTitle:'🤖 AI Assistant', chatNew:'➕ New', chatHistory:'📚 Chats',
+chatPlaceholder:'Type your question here...', chatSendBtn:'Send ➤', chatStopBtn:'⏹ Stop',
+chatWelcomeTitle:'Hi! I’m your smart assistant', chatWelcomeSub:'Ask me about your lessons, homework or anything you want to learn',
+chatNote:'The assistant is for learning only and never gives gems or gold', chatNoHist:'No previous chats', chatUntitled:'New chat',
+chatRenameT:'Rename', chatDeleteT:'Delete', chatDelConfirm:'Tap again to delete this chat',
+chatError:'⚠️ Could not reach the assistant. Check your internet and try again.', chatOffline:'⚠️ You are offline.',
+chatEmpty:'⚠️ No reply came back. Please try again.', chatRetry:'🔁 Retry'
+}
+};
+function curLang(){ return state ? state.settings.lang : 'ar'; }
+function t(key, params){
+let s = (I18N[curLang()] && I18N[curLang()][key]) || I18N.ar[key] || key;
+if(params) for(const k in params) s = s.split('{'+k+'}').join(params[k]);
+return s;
+}
+function applyI18n(){
+document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
+document.title = t('pageTitle');
+}
+
+/* =====================================================
+نظام Student ID
+===================================================== */
+function getUsedIds(){
+try{ return new Set(JSON.parse(lsGet(IDS_KEY) || '[]')); }catch(e){ return new Set(); }
+}
+function formatId(n){ return String(n).padStart(4,'0'); }
+function allocateStudentId(){
+const used = getUsedIds();
+let counter = parseInt(lsGet(COUNTER_KEY) || '0', 10) || 0;
+let candidate;
+do { counter++; candidate = formatId(counter); } while(used.has(candidate));
+used.add(candidate);
+lsSet(IDS_KEY, JSON.stringify([...used]));
+lsSet(COUNTER_KEY, String(counter));
+return candidate;
+}
+function copyStudentId(){
+const id = state.studentId;
+playSound('click');
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(id).then(()=>toast(t('copied',{id}))).catch(()=>fallbackCopy(id));
+} else fallbackCopy(id);
+}
+function fallbackCopy(text){
+const ta = document.createElement('textarea');
+ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+document.body.appendChild(ta); ta.select();
+try{
+if(document.execCommand('copy')) toast(t('copied',{id:text}));
+else toast(t('copyFail',{id:text}));
+}catch(e){ toast(t('copyFail',{id:text})); }
+document.body.removeChild(ta);
+}
+
+/* =====================================================
+الإشعارات والصوت
+===================================================== */
+function toast(msg){
+const el = $('toast');
+el.textContent = msg;
+el.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+let audioCtx = null;
+function playSound(type){
+if(!state || !state.settings.sound) return;
+try{
+audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state === 'suspended') audioCtx.resume();
+const notes = {click:[440], correct:[523,659,784], wrong:[220,180], win:[523,659,784,1046], reward:[784,988,1175], levelup:[392,523,659,784,1046,1318]};
+(notes[type]||[440]).forEach((f,i)=>{
+const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+const st = audioCtx.currentTime + i*0.09;
+o.connect(g); g.connect(audioCtx.destination);
+o.type = 'sine'; o.frequency.value = f;
+g.gain.setValueAtTime(0.12, st);
+g.gain.exponentialRampToValueAtTime(0.001, st + 0.22);
+o.start(st); o.stop(st + 0.25);
+});
+}catch(e){}
+}
+
+/* =====================================================
+نظام المستويات
+===================================================== */
+function xpForLevel(l){ return l<=1 ? 0 : Math.floor(100 * Math.pow(l-1, 1.65)); }
+function levelTitle(l){
+if(l>=100) return t('lv100');
+if(l>=75) return t('lv75');
+if(l>=50) return t('lv50');
+if(l>=25) return t('lv25');
+if(l>=10) return t('lv10');
+return t('lv0');
+}
+function calcLevel(xp){
+let l = 1;
+while(l < 100 && xp >= xpForLevel(l+1)) l++;
+return l;
+}
+function addXP(amount, reason){
+const before = state.level;
+state.xp += amount;
+state.level = calcLevel(state.xp);
+saveState(); renderAll();
+if(state.level > before) setTimeout(()=>showLevelUp(state.level), 400);
+else toast(t('xpGain',{n:amount, r:reason}));
+}
+function showLevelUp(level){
+$('levelupLevel').textContent = 'Level ' + level;
+$('levelupTitle').textContent = levelTitle(level);
+$('levelup').classList.add('show');
+playSound('levelup'); confetti();
+}
+function closeLevelUp(){ $('levelup').classList.remove('show'); renderAll(); }
+function confetti(){
+const colors = ['#f59e0b','#22c55e','#3b82f6','#ec4899','#8b5cf6','#06b6d4'];
+for(let i=0;i<50;i++){
+const c = document.createElement('div');
+c.className = 'confetti';
+c.style.cssText = `left:${rand(5,95)}vw;top:-12px;background:${colors[i%6]};width:${rand(7,13)}px;height:${rand(7,13)}px;border-radius:${Math.random()>.5?'50%':'2px'}`;
+document.body.appendChild(c);
+const dx = rand(-120,120), dur = rand(1800,3200);
+try{
+const a = c.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${dx}px,${innerHeight+40}px) rotate(${rand(360,900)}deg)`,opacity:.6}],{duration:dur,easing:'cubic-bezier(.2,.6,.4,1)'});
+a.onfinish = ()=>c.remove();
+}catch(e){ c.remove(); }
+}
+}
+
+/* =====================================================
+البداية وإنشاء الحساب
+===================================================== */
+function onStart(){
+playSound('click');
+if(state) enterApp(); else openNameModal();
+}
+function openNameModal(){
+$('nameModal').classList.remove('hidden');
+setTimeout(()=>$('studentNameInput').focus(), 300);
+}
+function createAccount(){
+if(state) return; // لا نستبدل حسابًا موجودًا
+const name = $('studentNameInput').value.trim();
+if(name.length < 2){ toast(t('invalidName')); return; }
+$('nameModal').classList.add('hidden');
+
+const studentId = allocateStudentId();
+state = {
+user: {name},
+studentId,
+gems:0, gold:0, xp:0, level:1,
+totalCorrect:0, tasksCompleted:0,
+tasksDate:null, dailyTasks:[],
+streak:{count:0, lastDate:null, chestReady:false, totalChests:0},
+gameStats:{math:{played:0,correct:0}, arabic:{played:0,correct:0}, english:{played:0,correct:0}, jordan:{played:0,correct:0}, general:{played:0,correct:0}, islamic:{played:0,correct:0}},
+settings: Object.assign(defaultSettings(), {lang: curLang()}),
+createdAt: new Date().toISOString()
+};
+saveState();
+applySettings();
+enterApp();
+playSound('reward');
+setTimeout(()=>{ toast(t('accountCreated',{id:studentId})); confetti(); }, 700);
+}
+function enterApp(){
+$('splash').classList.add('hide');
+setTimeout(()=>{ $('splash').style.display = 'none'; }, 650);
+$('app').classList.add('active');
+checkDailyTasks();
+startDailyTimer();
+renderAll();
+}
+
+/* =====================================================
+التنقل
+===================================================== */
+function goTo(page){
+playSound('click');
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$('page-'+page).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
+if(page==='tasks') renderTasks();
+if(page==='chat') chatOnShow();
+window.scrollTo({top:0});
+}
+
+/* =====================================================
+العرض
+===================================================== */
+function renderAll(){
+if(!state) return;
+const u = state.user;
+$('topName').textContent = u.name;
+$('profileName').textContent = u.name;
+const initial = Array.from(u.name.trim())[0] || '👤';
+$('topAvatar').textContent = initial;
+$('profileAvatar').textContent = initial;
+
+$('gemsCount').textContent = state.gems;
+$('goldCount').textContent = state.gold;
+$('studentIdDisplay').textContent = state.studentId;
+
+const lvl = state.level;
+const curBase = xpForLevel(lvl);
+const nextNeed = lvl>=100 ? null : xpForLevel(lvl+1);
+const pct = nextNeed ? Math.max(0, Math.min(100, Math.round((state.xp-curBase)/(nextNeed-curBase)*100))) : 100;
+$('topLevel').textContent = 'Level '+lvl;
+$('xpFill').style.width = pct+'%';
+$('xpLabel').textContent = nextNeed ? `XP: ${state.xp-curBase} / ${nextNeed-curBase}` : t('maxLevel');
+$('levelBig').textContent = 'Level '+lvl;
+$('levelTitleName').textContent = levelTitle(lvl);
+$('levelFill').style.width = pct+'%';
+$('levelXpText').textContent = nextNeed ? `XP: ${state.xp} / ${nextNeed}` : t('maxLevelXp',{xp:state.xp});
+
+$('statCorrect').textContent = state.totalCorrect;
+$('statTasks').textContent = state.tasksCompleted;
+$('statLevel').textContent = lvl;
+const h = jordanParts().h;
+$('heroGreeting').textContent = h<12 ? t('greetMorning') : h<17 ? t('greetDay') : t('greetEve');
+
+const done = state.dailyTasks.filter(x=>x.done).length;
+$('homeTasksSummary').textContent = state.dailyTasks.length ? t('tasksSummary',{d:done, t:state.dailyTasks.length}) : t('noTasksShort');
+renderTasks();
+}
+
+/* =====================================================
+المهام اليومية
+===================================================== */
+const TASK_POOL = [
+{id:'math4', game:'math', icon:'🧮', color:'rgba(37,99,235,.12)', target:4, reward:20},
+{id:'math7', game:'math', icon:'🧮', color:'rgba(37,99,235,.12)', target:7, reward:35},
+{id:'arb3', game:'arabic', icon:'📖', color:'rgba(22,163,74,.12)', target:3, reward:20},
+{id:'arb5', game:'arabic', icon:'📖', color:'rgba(22,163,74,.12)', target:5, reward:35},
+{id:'eng3', game:'english', icon:'🔤', color:'rgba(236,72,153,.12)', target:3, reward:20},
+{id:'eng5', game:'english', icon:'🔤', color:'rgba(236,72,153,.12)', target:5, reward:35},
+{id:'jo3', game:'jordan', icon:'🏛️', color:'rgba(220,38,38,.12)', target:3, reward:20},
+{id:'jo5', game:'jordan', icon:'🏛️', color:'rgba(220,38,38,.12)', target:5, reward:35},
+{id:'gen3', game:'general', icon:'🧠', color:'rgba(20,184,166,.12)', target:3, reward:20},
+{id:'gen5', game:'general', icon:'🧠', color:'rgba(20,184,166,.12)', target:5, reward:35},
+{id:'isl3', game:'islamic', icon:'🕌', color:'rgba(16,185,129,.12)', target:3, reward:20},
+{id:'isl5', game:'islamic', icon:'🕌', color:'rgba(16,185,129,.12)', target:5, reward:35},
+{id:'mix6', game:'any', icon:'🎯', color:'rgba(245,158,11,.12)', target:6, reward:30},
+{id:'mix10', game:'any', icon:'🏆', color:'rgba(245,158,11,.12)', target:10, reward:60}
+];
+function checkDailyTasks(){
+normalizeStreak();
+if(state.tasksDate !== todayStr() || !state.dailyTasks.length) generateDailyTasks(false);
+}
+function onNewTasks(){
+// تأكيد بالضغط مرتين (confirm() قد يُحظر داخل بعض البيئات)
+if(state.dailyTasks.some(x=>!x.done) && !newTasksArmed){
+newTasksArmed = true;
+toast(t('confirmReplace'));
+clearTimeout(newTasksTimer);
+newTasksTimer = setTimeout(()=>{ newTasksArmed = false; }, 3000);
+return;
+}
+newTasksArmed = false; clearTimeout(newTasksTimer);
+generateDailyTasks(true);
+}
+function generateDailyTasks(manual){
+state.dailyTasks = shuffle(TASK_POOL).slice(0,3).map(p=>({id:p.id, game:p.game, icon:p.icon, color:p.color, target:p.target, reward:p.reward, done:false, progress:0}));
+state.tasksDate = todayStr();
+saveState(); renderAll();
+if(manual) toast(t('newTasksMade'));
+}
+function onCorrectAnswer(game){
+state.totalCorrect++;
+state.dailyTasks.forEach(task=>{
+if(task.done) return;
+if(task.game==='any' || task.game===game){
+task.progress = Math.min(task.target, (task.progress||0)+1);
+if(task.progress >= task.target){
+task.done = true;
+state.gold += task.reward;
+state.tasksCompleted++;
+registerStreakDay();
+playSound('reward');
+setTimeout(()=>{ toast(t('taskComplete',{n:t('task_'+task.id+'_n'), r:task.reward})); confetti(); }, 300);
+}
+}
+});
+saveState(); renderAll();
+}
+function renderTasks(){
+if(!state) return;
+renderStreak();
+const locale = state.settings.lang==='ar' ? 'ar-EG' : 'en-US';
+let dateText = '';
+try{ dateText = new Date().toLocaleDateString(locale,{timeZone:TZ, weekday:'long', year:'numeric', month:'long', day:'numeric'}); }
+catch(e){ dateText = todayStr(); }
+$('tasksDate').textContent = '📅 ' + dateText;
+updateCountdown();
+const list = $('tasksList');
+if(!state.dailyTasks.length){
+list.innerHTML = `<div class="card" style="text-align:center;color:var(--text2)">${t('noTasks')}</div>`;
+return;
+}
+list.innerHTML = state.dailyTasks.map(task=>{
+const pct = Math.round(((task.progress||0)/task.target)*100);
+return `<div class="card task-card">
+<div class="task-icon" style="background:${task.color}">${task.icon}</div>
+<div class="task-info">
+<div class="task-name">${t('task_'+task.id+'_n')} ${task.done?`<span class="task-done-badge">${t('taskDone')}</span>`:''}</div>
+<div class="task-desc">${t('task_'+task.id+'_d')}</div>
+<div class="task-progress"><div class="task-fill ${task.done?'done':''}" style="width:${pct}%"></div></div>
+<div class="task-count">${t('taskCount',{p:task.progress||0, t:task.target})}</div>
+</div>
+<div style="text-align:center">
+${task.done ? '<div class="task-check">✓</div>' : `<div class="task-reward"><span class="gold-icon" style="width:15px;height:15px"></span>${task.reward}</div>`}
+</div>
+</div>`;
+}).join('');
+}
+
+/* =====================================================
+مولدات الأسئلة
+===================================================== */
+/* =====================================================
+سلسلة الأيام (7 أيام) وصندوق المفاجآت الأسطوري
+===================================================== */
+const STREAK_GOLD = [10, 15, 20, 25, 30, 40]; // جولد الأيام 1–6
+function dayDiff(a, b){
+const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+return Math.round((Date.UTC(pb[0],pb[1]-1,pb[2]) - Date.UTC(pa[0],pa[1]-1,pa[2])) / 86400000);
+}
+function normalizeStreak(){
+const s = state.streak;
+if(!s.chestReady && s.lastDate && dayDiff(s.lastDate, todayStr()) > 1){
+s.count = 0; s.lastDate = null; saveState();
+}
+}
+function effStreak(){
+const s = state.streak;
+if(s.chestReady) return 7;
+if(!s.lastDate) return 0;
+return dayDiff(s.lastDate, todayStr()) > 1 ? 0 : s.count;
+}
+function registerStreakDay(){
+const s = state.streak, today = todayStr();
+normalizeStreak();
+if(s.chestReady || s.lastDate === today) return;
+s.count = Math.min(7, s.count + 1);
+s.lastDate = today;
+if(s.count >= 7){
+s.chestReady = true;
+setTimeout(()=>{ toast(t('streakChestToast')); confetti(); playSound('levelup'); }, 1100);
+} else {
+const g = STREAK_GOLD[s.count - 1];
+state.gold += g;
+const n = s.count;
+setTimeout(()=>{ toast(t('streakGoldToast',{n, g})); }, 1100);
+}
+}
+function renderStreak(){
+const eff = effStreak(), s = state.streak;
+const doneToday = s.lastDate === todayStr();
+const hs = $('heroStreak'); if(hs) hs.textContent = t('homeStreak',{n:eff});
+const el = $('streakCard'); if(!el) return;
+let cells = '';
+for(let i=1;i<=7;i++){
+const done = i <= eff;
+const isToday = !doneToday && !s.chestReady && i === eff + 1;
+const circle = i===7 ? '🎁' : (done ? '✓' : i);
+const reward = i===7 ? t('chestWord') : `<span class="gold-icon" style="width:13px;height:13px"></span>${STREAK_GOLD[i-1]}`;
+cells += `<div class="sk-day ${done?'done':''} ${isToday?'today':''} ${i===7?'chest':''}"><div class="sk-circle">${circle}</div><div class="sk-reward">${reward}</div></div>`;
+}
+const footer = s.chestReady
+? `<button class="big-btn" style="width:100%;margin-top:16px" onclick="openChestModal()">${t('streakOpen')}</button>`
+: `<div class="streak-note">${doneToday ? t('streakDoneToday') : t('streakNeedTask')}</div>`;
+el.innerHTML = `<div class="streak-head"><div class="streak-title">${t('streakTitle')}</div><div class="streak-count"><bdi>${t('streakDays',{n:eff})}</bdi></div></div>
+<div class="streak-sub">${t('streakSub')}</div>
+<div class="streak-row">${cells}</div>${footer}`;
+}
+
+let chestPhase = 'closed'; // closed | opening | opened
+function openChestModal(){
+if(!state.streak.chestReady) return;
+chestPhase = 'closed';
+const box = $('chestBox');
+box.classList.remove('open','shaking');
+$('chestTitle').textContent = t('chestTitle');
+$('chestLegend').textContent = t('chestLegendary');
+$('chestNum').textContent = '';
+$('chestGot').textContent = '';
+$('chestBtn').textContent = t('chestOpenBtn');
+$('chestModal').classList.add('show');
+playSound('click');
+}
+function chestAction(){
+if(chestPhase === 'closed') openChest();
+else if(chestPhase === 'opened') closeChest();
+}
+function chestBackdrop(){ if(chestPhase === 'closed') closeChest(); }
+function openChest(){
+if(chestPhase !== 'closed') return;
+if(!state.streak.chestReady){ closeChest(); return; }
+chestPhase = 'opening';
+const box = $('chestBox');
+box.classList.add('shaking');
+$('chestBtn').style.visibility = 'hidden';
+playSound('click');
+// تُحسب الجائزة وتُحفظ فورًا لمنع الفتح مرتين
+const reward = rand(8, 15);
+state.streak.chestReady = false;
+state.streak.count = 0;
+state.streak.totalChests = (state.streak.totalChests||0) + 1;
+state.gems += reward;
+saveState();
+setTimeout(()=>{
+box.classList.remove('shaking');
+box.classList.add('open');
+const fl = $('chestFlash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+playSound('levelup');
+confetti(); setTimeout(confetti, 350); setTimeout(confetti, 800);
+$('chestGot').textContent = t('chestGot',{n:reward});
+let n = 0;
+const iv = setInterval(()=>{ n++; $('chestNum').textContent = '+' + n; if(n >= reward) clearInterval(iv); }, 80);
+setTimeout(()=>{
+$('chestBtn').textContent = t('chestAwesome');
+$('chestBtn').style.visibility = 'visible';
+chestPhase = 'opened';
+}, 1200 + reward*40);
+}, 1300);
+}
+function closeChest(){
+if(chestPhase === 'opening') return;
+$('chestModal').classList.remove('show');
+chestPhase = 'closed';
+renderAll();
+}
+
+function genMath(){
+const op = ['+','-','×','÷'][rand(0,3)];
+let a,b,ans;
+if(op==='+'){ a=rand(3,50); b=rand(3,50); ans=a+b; }
+else if(op==='-'){ a=rand(20,80); b=rand(3,a); ans=a-b; }
+else if(op==='×'){ a=rand(2,12); b=rand(2,12); ans=a*b; }
+else { b=rand(2,12); ans=rand(2,12); a=b*ans; }
+const wrongs = new Set();
+while(wrongs.size<3){ const w = ans+rand(-9,9); if(w!==ans && w>=0) wrongs.add(w); }
+const opts = shuffle([ans,...wrongs]);
+return {kind:'math', expr:`${a} ${op} ${b} = ?`, ans: opts.indexOf(ans), opts};
+}
+const ARABIC_QS = [
+{q:'ما معنى كلمة "شجاع"؟', opts:['جبان','قوي القلب','سريع الجري','كثير الكلام'], ans:1},
+{q:'ما معنى كلمة "قمر"؟', opts:['جرم يضيء ليلًا','شمس','مطر','جبل'], ans:0},
+{q:'اختر الجملة الصحيحة:', opts:['ذهبتُ إلى المدرسةِ','ذهبتُ إلى المدرسةُ','ذهبتُ إلى المدرسةَ','ذهب إلى المدراس'], ans:0},
+{q:'ما جمع كلمة "قلم"؟', opts:['قلمات','أقلام','قلوم','قلام'], ans:1},
+{q:'ما مفرد كلمة "أقلام"؟', opts:['قلم','قلمات','قلام','مقلمة'], ans:0},
+{q:'ما معنى كلمة "وفيّ"؟', opts:['خائن','مخلص','غاضب','سريع'], ans:1},
+{q:'ما جمع كلمة "كتاب"؟', opts:['كتابات','كتب','كاتب','مكتبة'], ans:1},
+{q:'ما معنى كلمة "صبور"؟', opts:['سريع الغضب','حليم يتحمل','كثير النوم','قليل الكلام'], ans:1},
+{q:'اختر الكلمة التي تبدأ بحرف "س":', opts:['شمس','ساعة','قمر','باب'], ans:1},
+{q:'رتّب الكلمات: "الطالبُ / الدرسَ / يكتبُ"', opts:['يكتبُ الطالبُ الدرسَ','الدرسَ يكتبُ الطالبُ','الطالبُ الدرسَ يكتبُ','يكتبُ الدرسَ الطالبُ'], ans:0},
+{q:'ما معنى كلمة "علم"؟', opts:['جهل','معرفة','لعب','نوم'], ans:1},
+{q:'ما جمع كلمة "ولد"؟', opts:['ولدات','أولاد','ولود','ولائد'], ans:1},
+{q:'اختر الجملة الصحيحة لغويًا:', opts:['الشمسُ ساطعةٌ','الشمسُ ساطعٌ','الشمسِ ساطعةٌ','الشمسَ ساطعٌ'], ans:0},
+{q:'ما معنى كلمة "كريم"؟', opts:['بخيل','كثير العطاء','كسلان','حزين'], ans:1},
+{q:'ما جمع كلمة "باب"؟', opts:['بابات','أبواب','بيبان','بوب'], ans:1}
+];
+function prepArabic(base){
+const correct = base.opts[base.ans];
+const opts = shuffle(base.opts);
+return {kind:'arabic', q:base.q, ans:opts.indexOf(correct), opts};
+}
+/* ---------- لعبة الإنجليزي ---------- */
+const EN_EMOJI = [['🍎','apple'],['🐱','cat'],['🐶','dog'],['📚','book'],['🚗','car'],['🌞','sun'],['🌙','moon'],['🐟','fish'],['🏠','house'],['🌳','tree'],['✏️','pencil'],['⚽','ball'],['🍌','banana'],['🐘','elephant'],['🚌','bus'],['🦁','lion'],['🍞','bread'],['💧','water'],['⭐','star'],['🎒','bag']];
+const EN_PAIRS = [['book','كتاب'],['school','مدرسة'],['teacher','معلم'],['water','ماء'],['friend','صديق'],['father','أب'],['mother','أم'],['big','كبير'],['small','صغير'],['red','أحمر'],['blue','أزرق'],['green','أخضر'],['happy','سعيد'],['house','بيت'],['door','باب'],['sun','شمس'],['moon','قمر'],['food','طعام'],['morning','صباح'],['night','ليل']];
+const EN_OPP = [['hot','cold'],['big','small'],['up','down'],['happy','sad'],['fast','slow'],['day','night'],['open','close'],['old','new'],['tall','short'],['full','empty'],['clean','dirty'],['early','late']];
+const EN_MISSING = [['apple','🍎'],['banana','🍌'],['school','🏫'],['teacher','👩‍🏫'],['orange','🍊'],['window','🪟'],['garden','🌷'],['pencil','✏️'],['mother','👩'],['friend','🤝']];
+const EN_GRAMMAR = [
+{s:'She ___ to school every day.', opts:['go','goes','going','gone'], ans:1},
+{s:'I ___ a student.', opts:['am','is','are','be'], ans:0},
+{s:'They ___ playing football.', opts:['is','am','are','be'], ans:2},
+{s:'He ___ an apple yesterday.', opts:['ate','eat','eats','eaten'], ans:0},
+{s:'We ___ in Amman.', opts:['live','lives','living','lived'], ans:0},
+{s:'There are three ___ on the desk.', opts:['book','books','bookes','bookies'], ans:1},
+{s:'My brother ___ tall.', opts:['am','are','is','be'], ans:2},
+{s:'I ___ my homework last night.', opts:['do','did','does','doing'], ans:1},
+{s:'Can you ___ me, please?', opts:['help','helps','helped','helping'], ans:0},
+{s:'This is ___ umbrella.', opts:['a','an','the','some'], ans:1}
+];
+function pickOpts(correct, pool, n){
+const others = shuffle(pool.filter(x=>x!==correct)).slice(0,n);
+return shuffle([correct, ...others]);
+}
+function buildEnglish(){
+const list = [];
+shuffle(EN_EMOJI).slice(0,2).forEach(([e,w])=>{
+const opts = pickOpts(w, EN_EMOJI.map(x=>x[1]), 3);
+list.push({kind:'emoji', emoji:e, opts, ans:opts.indexOf(w), optDir:'ltr'});
+});
+const dirs = shuffle([0,1]);
+shuffle(EN_PAIRS).slice(0,2).forEach(([en,ar],i)=>{
+if(dirs[i]===0){
+const opts = pickOpts(ar, EN_PAIRS.map(x=>x[1]), 3);
+list.push({kind:'en2ar', word:en, opts, ans:opts.indexOf(ar)});
+} else {
+const opts = pickOpts(en, EN_PAIRS.map(x=>x[0]), 3);
+list.push({kind:'ar2en', word:ar, opts, ans:opts.indexOf(en), optDir:'ltr'});
+}
+});
+{
+const [w,o] = EN_OPP[rand(0,EN_OPP.length-1)];
+const opts = pickOpts(o, EN_OPP.map(x=>x[1]).filter(x=>x!==w), 3);
+list.push({kind:'opposite', word:w, opts, ans:opts.indexOf(o), optDir:'ltr'});
+}
+{
+const [word,emoji] = EN_MISSING[rand(0,EN_MISSING.length-1)];
+const idx = rand(1, word.length-1);
+const letter = word[idx];
+const masked = word.slice(0,idx) + '_' + word.slice(idx+1);
+const opts = pickOpts(letter, 'abcdefghijklmnopqrstuvwxyz'.split(''), 3);
+list.push({kind:'missing', emoji, masked, opts, ans:opts.indexOf(letter), optDir:'ltr'});
+}
+shuffle(EN_GRAMMAR).slice(0,2).forEach(g=>{
+const correct = g.opts[g.ans];
+const opts = shuffle(g.opts);
+list.push({kind:'grammar', s:g.s, opts, ans:opts.indexOf(correct), optDir:'ltr'});
+});
+return shuffle(list);
+}
+function gameTitleText(g){
+return ({math:t('gameMath'), arabic:t('gameArabic'), english:t('gameEnglish'), jordan:t('gameJordan'), general:t('gameGeneral'), islamic:t('gameIslamic')})[g] || '';
+}
+function questionHead(q){
+const sub = (txt, attrs) => `<div class="question-sub" ${attrs||''}>${txt}</div>`;
+switch(q.kind){
+case 'math': return `<div class="question-text">${t('mathQ')}</div>` + sub(q.expr,'dir="ltr"');
+case 'emoji': return `<div class="question-text">${t('engWhatIs')}</div><div style="font-size:72px;line-height:1.3;margin-top:6px">${q.emoji}</div>`;
+case 'en2ar': return `<div class="question-text">${t('engTranslateAr')}</div>` + sub(q.word,'dir="ltr"');
+case 'ar2en': return `<div class="question-text">${t('engTranslateEn')}</div>` + sub(q.word);
+case 'opposite': return `<div class="question-text">${t('engOpposite')}</div>` + sub(q.word.toUpperCase(),'dir="ltr"');
+case 'missing': return `<div class="question-text">${t('engComplete')}</div><div style="font-size:48px;line-height:1.3;margin-top:4px">${q.emoji}</div>` + sub(q.masked,'dir="ltr" style="letter-spacing:6px"');
+case 'grammar': return `<div class="question-text">${t('engChoose')}</div>` + sub(q.s,'dir="ltr" style="font-size:22px"');
+default: return `<div class="question-text">${q.q}</div>`;
+}
+}
+/* ---------- لعبة تاريخ الأردن ---------- */
+const JO_QS = [
+{q:'في أي عام نالت المملكة الأردنية الهاشمية استقلالها؟', opts:['1946','1921','1952','1967'], ans:0},
+{q:'من هو مؤسس إمارة شرق الأردن عام 1921؟', opts:['الملك الحسين بن طلال','الأمير عبدالله الأول بن الحسين','الملك طلال بن عبدالله','الملك عبدالله الثاني'], ans:1},
+{q:'ما هي عاصمة المملكة الأردنية الهاشمية؟', opts:['إربد','عمّان','الزرقاء','العقبة'], ans:1},
+{q:'متى يحتفل الأردنيون بعيد الاستقلال؟', opts:['25 أيار (مايو)','10 حزيران (يونيو)','1 كانون الثاني (يناير)','22 آذار (مارس)'], ans:0},
+{q:'من هو الملك الذي حكم الأردن من عام 1952 إلى عام 1999؟', opts:['الملك الحسين بن طلال','الملك طلال بن عبدالله','الملك عبدالله الأول','الملك عبدالله الثاني'], ans:0},
+{q:'من هو ملك الأردن الحالي؟', opts:['الملك الحسين بن طلال','الملك عبدالله الأول','الملك عبدالله الثاني بن الحسين','الملك طلال بن عبدالله'], ans:2},
+{q:'ما اسم المدينة الأثرية الوردية المنحوتة في الصخر جنوب الأردن؟', opts:['جرش','البتراء','أم قيس','عجلون'], ans:1},
+{q:'أي مدينة أردنية تُعرف بمدينة الألف عمود؟', opts:['جرش','مأدبا','السلط','الكرك'], ans:0},
+{q:'أي مدينة أردنية تشتهر بالفسيفساء وخريطتها الشهيرة؟', opts:['مأدبا','العقبة','معان','الطفيلة'], ans:0},
+{q:'ما اسم البحر الذي يُعد أخفض نقطة على سطح الأرض ويقع غرب الأردن؟', opts:['البحر الأحمر','البحر الميت','بحيرة طبريا','البحر المتوسط'], ans:1},
+{q:'ما هي المدينة الأردنية الوحيدة المطلّة على البحر الأحمر؟', opts:['العقبة','الكرك','إربد','المفرق'], ans:0},
+{q:'كم عدد رؤوس النجمة في العلم الأردني؟', opts:['5','6','7','8'], ans:2},
+{q:'في أي عام انطلقت الثورة العربية الكبرى بقيادة الشريف الحسين بن علي؟', opts:['1916','1946','1921','1948'], ans:0},
+{q:'أي قلعة أردنية بُنيت على جبل عوف في الشمال؟', opts:['قلعة عجلون','قلعة الكرك','قلعة الشوبك','قلعة العقبة'], ans:0},
+{q:'ما اسم الوادي الذي يُلقّب بوادي القمر في جنوب الأردن؟', opts:['وادي رم','وادي الموجب','وادي السير','وادي شعيب'], ans:0},
+{q:'ما اسم النهر الذي يمرّ على حدود الأردن الغربية؟', opts:['نهر الأردن','نهر النيل','نهر الفرات','نهر دجلة'], ans:0},
+{q:'ما هي أكبر محافظة أردنية من حيث المساحة؟', opts:['معان','إربد','عجلون','جرش'], ans:0},
+{q:'ما الأثر الروماني الشهير في وسط عمّان الذي يتّسع لنحو 6000 مشاهد؟', opts:['المدرج الروماني','قصر عمرة','قلعة الكرك','خزنة البتراء'], ans:0},
+{q:'في أي عام وقعت معركة الكرامة؟', opts:['1968','1948','1973','1956'], ans:0},
+{q:'ما اسم المبنى المنحوت في الصخر الذي يظهر في نهاية السيق في البتراء؟', opts:['الخزنة','الدير','المسرح','قصر البنت'], ans:0},
+{q:'ما اسم عملة المملكة الأردنية الهاشمية؟', opts:['الدينار','الريال','الدرهم','الجنيه'], ans:0},
+{q:'في أي عام أُعلنت البتراء إحدى عجائب الدنيا السبع الجديدة؟', opts:['2007','1997','2015','1985'], ans:0}
+];
+/* ---------- لعبة المعلومات العامة ---------- */
+const GEN_QS = [
+{q:'كم عدد أيام الأسبوع؟', opts:['5','6','7','8'], ans:2},
+{q:'ما هو أكبر كوكب في المجموعة الشمسية؟', opts:['الأرض','المشتري','المريخ','زحل'], ans:1},
+{q:'أي حيوان يُلقّب بملك الغابة؟', opts:['الفيل','النمر','الأسد','الذئب'], ans:2},
+{q:'كم عدد قارات العالم؟', opts:['5','6','7','8'], ans:2},
+{q:'ما هو أسرع حيوان بري؟', opts:['الأسد','الفهد','الحصان','الذئب'], ans:1},
+{q:'ما الغاز الذي نتنفسه ليبقينا أحياء؟', opts:['الأكسجين','ثاني أكسيد الكربون','النيتروجين','الهيليوم'], ans:0},
+{q:'ما هو أكبر محيط في العالم؟', opts:['الأطلسي','الهادئ','الهندي','المتجمد الشمالي'], ans:1},
+{q:'كم عدد ألوان قوس قزح؟', opts:['5','6','7','8'], ans:2},
+{q:'ما هي عاصمة مصر؟', opts:['القاهرة','الإسكندرية','دمشق','بغداد'], ans:0},
+{q:'أي كوكب يُعرف بالكوكب الأحمر؟', opts:['المريخ','الزهرة','عطارد','نبتون'], ans:0},
+{q:'ما هو أكبر حيوان في العالم؟', opts:['الفيل','الحوت الأزرق','الزرافة','القرش'], ans:1},
+{q:'كم دقيقة في الساعة الواحدة؟', opts:['30','60','90','100'], ans:1},
+{q:'ما الجهاز الذي نستخدمه لقياس درجة الحرارة؟', opts:['الترمومتر','المسطرة','الميزان','الساعة'], ans:0},
+{q:'كم عدد أضلاع المثلث؟', opts:['2','3','4','5'], ans:1},
+{q:'أي عضو في جسم الإنسان يضخّ الدم؟', opts:['القلب','الرئتان','المعدة','الكبد'], ans:0},
+{q:'ما الشكل الذي له أربعة أضلاع متساوية وأربع زوايا قائمة؟', opts:['المربع','المثلث','الدائرة','الخماسي'], ans:0},
+{q:'ما هي أكبر قارة في العالم من حيث المساحة؟', opts:['أفريقيا','آسيا','أوروبا','أمريكا الشمالية'], ans:1},
+{q:'ما هو أقرب نجم إلى الأرض؟', opts:['الشمس','القطب الشمالي','سيريوس','النجم القطبي'], ans:0},
+{q:'كم عدد أرجل العنكبوت؟', opts:['6','8','10','4'], ans:1},
+{q:'ما الفصل الذي يأتي بعد الشتاء؟', opts:['الخريف','الربيع','الصيف','الشتاء'], ans:1},
+{q:'في أي دولة يقع برج إيفل؟', opts:['إيطاليا','فرنسا','إسبانيا','ألمانيا'], ans:1}
+];
+/* ---------- لعبة التربية الإسلامية ---------- */
+const ISL_QS = [
+{q:'كم عدد أركان الإسلام؟', opts:['3','4','5','6'], ans:2},
+{q:'كم عدد أركان الإيمان؟', opts:['4','5','6','7'], ans:2},
+{q:'كم عدد الصلوات المفروضة في اليوم والليلة؟', opts:['3','4','5','6'], ans:2},
+{q:'ما هي أول سورة في القرآن الكريم؟', opts:['البقرة','الفاتحة','الإخلاص','الناس'], ans:1},
+{q:'كم عدد سور القرآن الكريم؟', opts:['100','110','114','120'], ans:2},
+{q:'في أي شهر يصوم المسلمون؟', opts:['رجب','شعبان','رمضان','محرّم'], ans:2},
+{q:'ما اسم الكتاب الذي أُنزل على النبي محمد ﷺ؟', opts:['التوراة','الإنجيل','الزبور','القرآن الكريم'], ans:3},
+{q:'في أي مدينة وُلد النبي محمد ﷺ؟', opts:['المدينة المنورة','مكة المكرمة','الطائف','القدس'], ans:1},
+{q:'إلى أي مدينة هاجر النبي ﷺ؟', opts:['المدينة المنورة','الطائف','دمشق','القدس'], ans:0},
+{q:'من هو أول الخلفاء الراشدين؟', opts:['عمر بن الخطاب','عثمان بن عفان','أبو بكر الصديق','علي بن أبي طالب'], ans:2},
+{q:'من هي أول زوجات النبي ﷺ؟', opts:['عائشة','خديجة بنت خويلد','حفصة','زينب'], ans:1},
+{q:'ما اسم الملك الذي نزل بالوحي على الأنبياء؟', opts:['ميكائيل','إسرافيل','جبريل عليه السلام','مالك'], ans:2},
+{q:'ما الصلاة التي عدد ركعاتها ركعتان؟', opts:['الظهر','الفجر','المغرب','العشاء'], ans:1},
+{q:'كم عدد ركعات صلاة المغرب؟', opts:['2','3','4','5'], ans:1},
+{q:'كم عدد ركعات صلاة الظهر؟', opts:['2','3','4','5'], ans:2},
+{q:'إلى أي جهة يتجه المسلمون في صلاتهم؟', opts:['المسجد الأقصى','الكعبة المشرفة','المسجد النبوي','جبل عرفة'], ans:1},
+{q:'ما هو الركن الأول من أركان الإسلام؟', opts:['الصلاة','الزكاة','الشهادتان','الحج'], ans:2},
+{q:'ما اسم العيد الذي يأتي بعد شهر رمضان؟', opts:['عيد الأضحى','عيد الفطر','عيد الأم','عيد الاستقلال'], ans:1},
+{q:'من هو النبي الذي رفع قواعد الكعبة مع ابنه إسماعيل؟', opts:['نوح عليه السلام','موسى عليه السلام','إبراهيم عليه السلام','عيسى عليه السلام'], ans:2},
+{q:'ما هي أطول سورة في القرآن الكريم؟', opts:['البقرة','الكهف','يس','الفاتحة'], ans:0},
+{q:'ماذا نقول قبل البدء بالأكل؟', opts:['الحمد لله','بسم الله','سبحان الله','الله أكبر'], ans:1},
+{q:'ما اسم الغار الذي نزل فيه الوحي أول مرة على النبي ﷺ؟', opts:['غار ثور','غار حراء','غار الكهف','غار النور'], ans:1},
+{q:'ما الخلق الذي يحبه الله ويدعو إليه الإسلام؟', opts:['الكذب','الصدق','الغش','البخل'], ans:1},
+{q:'ما الفريضة التي تُؤدّى في مكة المكرمة؟', opts:['الصيام','الزكاة','الحج','الأذان'], ans:2},
+{q:'ما اسم أول مسجد بُني في الإسلام؟', opts:['مسجد قباء','المسجد الأقصى','مسجد الكوفة','مسجد دمشق'], ans:0},
+{q:'من هو النبي الذي ابتلعه الحوت؟', opts:['يونس عليه السلام','يوسف عليه السلام','أيوب عليه السلام','هود عليه السلام'], ans:0},
+{q:'ما اسم المسجد الذي أُسري بالنبي ﷺ إليه في القدس؟', opts:['المسجد الحرام','المسجد الأقصى','المسجد النبوي','مسجد قباء'], ans:1},
+{q:'ماذا نقول عند العطاس بعد أن نعطس؟', opts:['الحمد لله','بسم الله','لا إله إلا الله','أستغفر الله'], ans:0}
+];
+function qSig(q){ return JSON.stringify([q.kind,q.expr,q.q,q.word,q.emoji,q.masked,q.s]); }
+function singleQuestion(game){
+if(game==='math') return genMath();
+if(game==='english') return buildEnglish()[rand(0,7)];
+const pool = game==='arabic' ? ARABIC_QS : game==='jordan' ? JO_QS : game==='islamic' ? ISL_QS : GEN_QS;
+return prepArabic(pool[rand(0,pool.length-1)]);
+}
+function replacementQuestion(game){
+for(let i=0;i<200;i++){
+const q = singleQuestion(game);
+const sg = qSig(q);
+if(!gameUsedSigs.has(sg)){ gameUsedSigs.add(sg); return q; }
+}
+return singleQuestion(game);
+}
+function buildQuestions(game){
+if(game==='english') return buildEnglish();
+if(game==='jordan') return shuffle(JO_QS).slice(0,8).map(prepArabic);
+if(game==='general') return shuffle(GEN_QS).slice(0,8).map(prepArabic);
+if(game==='islamic') return shuffle(ISL_QS).slice(0,8).map(prepArabic);
+if(game==='arabic') return shuffle(ARABIC_QS).slice(0,8).map(prepArabic);
+const list = [], seen = new Set();
+let guard = 0;
+while(list.length<8 && guard++<200){
+const q = genMath();
+if(!seen.has(q.expr)){ seen.add(q.expr); list.push(q); }
+}
+return list;
+}
+
+/* =====================================================
+الألعاب
+===================================================== */
+function startGame(game){
+playSound('click');
+clearTimeout(gameTimer);
+currentGame = game;
+gameQuestions = buildQuestions(game);
+gameIndex = 0;
+gameCorrect = 0;
+gameStreak = 0;
+gameBonus = 0;
+gameLifelines = {fifty:false, skip:false, swap:false};
+gameUsedSigs = new Set(gameQuestions.map(qSig));
+gameLocked = false;
+$('gameTitle').textContent = gameTitleText(game);
+$('gameScreen').classList.add('active');
+renderQuestion();
+}
+function renderQuestion(){
+const q = gameQuestions[gameIndex];
+$('gameQCount').textContent = t('qNum',{i:gameIndex+1, n:gameQuestions.length});
+updateScore();
+gameLocked = false;
+const head = questionHead(q);
+const ll = gameLifelines;
+$('gameBody').innerHTML = `
+<div class="question-card">${head}</div>
+<div class="answers-grid">
+${q.opts.map((o,i)=>`<button class="answer-btn"${q.optDir?` dir="${q.optDir}"`:''} onclick="answer(${i},this)">${o}</button>`).join('')}
+</div>
+<div class="lifelines">
+<button class="lifeline-btn" id="ll-fifty" onclick="useFifty()" ${ll.fifty?'disabled':''}><span class="ll-icon">✂️</span><span>${t('llFifty')}</span></button>
+<button class="lifeline-btn" id="ll-skip" onclick="useSkip()" ${ll.skip?'disabled':''}><span class="ll-icon">⏭️</span><span>${t('llSkip')}</span></button>
+<button class="lifeline-btn" id="ll-swap" onclick="useSwap()" ${ll.swap?'disabled':''}><span class="ll-icon">🔄</span><span>${t('llSwap')}</span></button>
+</div>`;
+}
+/* ---------- أزرار المساعدة (كل زر مرة واحدة في الجولة) ---------- */
+function refreshLifelines(){
+['fifty','skip','swap'].forEach(k=>{
+const b = $('ll-'+k);
+if(b) b.disabled = gameLifelines[k] || gameLocked;
+});
+}
+function useFifty(){
+if(gameLocked || gameLifelines.fifty) return;
+gameLifelines.fifty = true;
+const q = gameQuestions[gameIndex];
+const btns = [...document.querySelectorAll('.answer-btn')];
+const wrong = shuffle(btns.map((_,i)=>i).filter(i=>i!==q.ans)).slice(0,2);
+wrong.forEach(i=>{ btns[i].disabled = true; btns[i].classList.add('removed'); });
+playSound('click');
+refreshLifelines();
+}
+function useSkip(){
+if(gameLocked || gameLifelines.skip) return;
+gameLifelines.skip = true;
+playSound('click');
+gameIndex++;
+if(gameIndex < gameQuestions.length) renderQuestion();
+else endGame();
+}
+function useSwap(){
+if(gameLocked || gameLifelines.swap) return;
+gameLifelines.swap = true;
+playSound('click');
+gameQuestions[gameIndex] = replacementQuestion(currentGame);
+renderQuestion();
+}
+function updateScore(){
+$('gameScore').textContent = `✅ ${gameCorrect}` + (gameStreak>=2 ? ` 🔥${gameStreak}` : '');
+}
+function answer(i, btn){
+const q = gameQuestions[gameIndex];
+const buttons = document.querySelectorAll('.answer-btn');
+buttons.forEach(b=>b.disabled = true);
+gameLocked = true;
+refreshLifelines();
+if(i === q.ans){
+btn.classList.add('correct');
+gameCorrect++;
+gameStreak++;
+if(gameStreak % 3 === 0){ state.gold += 2; gameBonus += 2; } // مكافأة التتابع
+updateScore();
+playSound('correct');
+onCorrectAnswer(currentGame);
+addXP(10, t('correctReason'));
+} else {
+btn.classList.add('wrong');
+gameStreak = 0;
+updateScore();
+if(buttons[q.ans]) buttons[q.ans].classList.add('correct');
+playSound('wrong');
+}
+clearTimeout(gameTimer);
+gameTimer = setTimeout(()=>{
+gameIndex++;
+if(gameIndex < gameQuestions.length) renderQuestion();
+else endGame();
+}, 1100);
+}
+function endGame(){
+const g = state.gameStats[currentGame];
+g.played++; g.correct += gameCorrect;
+const baseGold = gameCorrect * 3;
+state.gold += baseGold;
+const goldEarned = baseGold + gameBonus;
+if(gameCorrect >= 6) state.gems += 1;
+saveState();
+$('gameBody').innerHTML = `
+<div class="game-result">
+<div class="result-emoji">${gameCorrect>=6?'🏆':gameCorrect>=4?'🎉':'💪'}</div>
+<div class="result-title">${gameCorrect>=6?t('great'):gameCorrect>=4?t('good'):t('retry')}</div>
+<div class="result-sub">${t('resultSub',{c:gameCorrect, n:gameQuestions.length})}</div>
+<div class="xp-gain">✨ +${gameCorrect*10} XP</div>
+<div class="xp-gain" style="background:rgba(251,191,36,.15);color:#b45309;margin-top:8px">${t('goldEarned',{g:goldEarned})}</div>
+${gameBonus>0?`<div class="xp-gain" style="background:rgba(249,115,22,.15);color:#ea580c;margin-top:8px">${t('comboBonus',{b:gameBonus})}</div>`:''}
+${gameCorrect>=6?`<div class="xp-gain" style="background:rgba(139,92,246,.15);color:var(--gem);margin-top:8px">${t('gemEarned')}</div>`:''}
+<div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+<button class="big-btn" onclick="startGame('${currentGame}')">${t('playAgain')}</button>
+<button class="big-btn" style="background:var(--card);color:var(--text);border:2px solid var(--border);box-shadow:none" onclick="closeGame()">${t('exit')}</button>
+</div>
+</div>`;
+if(gameCorrect>=4){ playSound('win'); confetti(); }
+renderAll();
+}
+function closeGame(){
+playSound('click');
+clearTimeout(gameTimer);
+$('gameScreen').classList.remove('active');
+renderAll();
+}
+
+/* =====================================================
+الإعدادات
+===================================================== */
+function applySettings(){
+const s = state ? state.settings : defaultSettings();
+document.documentElement.lang = s.lang;
+document.documentElement.dir = s.lang==='ar' ? 'rtl' : 'ltr';
+$('langAr').classList.toggle('active', s.lang==='ar');
+$('langEn').classList.toggle('active', s.lang==='en');
+let theme = s.theme;
+if(theme==='auto') theme = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+document.documentElement.setAttribute('data-theme', theme);
+$('tgLight').classList.toggle('on', s.theme==='light');
+$('tgDark').classList.toggle('on', s.theme==='dark');
+$('tgAuto').classList.toggle('on', s.theme==='auto');
+$('tgSound').classList.toggle('on', !!s.sound);
+applyI18n();
+}
+function setLang(l){
+state.settings.lang = l; saveState(); applySettings(); renderAll(); playSound('click'); chatRender();
+if($('gameScreen').classList.contains('active') && currentGame && gameQuestions.length && gameIndex < gameQuestions.length && $('gameBody').querySelector('.answers-grid')){
+$('gameTitle').textContent = gameTitleText(currentGame);
+}
+}
+function setTheme(th){ state.settings.theme = th; saveState(); applySettings(); playSound('click'); }
+function toggleSound(){ state.settings.sound = !state.settings.sound; saveState(); applySettings(); if(state.settings.sound) playSound('click'); }
+try{
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const onMq = ()=>{ if(state && state.settings.theme==='auto') applySettings(); };
+if(mq.addEventListener) mq.addEventListener('change', onMq); else if(mq.addListener) mq.addListener(onMq);
+}catch(e){}
+
+/* =====================================================
+المساعد الذكي — Cloudflare Worker + بث SSE
+(لا يلمس الجواهر أو الجولد أو XP إطلاقًا)
+===================================================== */
+const CHAT_URL = 'https://shiny-truth-0430abed-ai-assistant.abed2012-2025.workers.dev/';
+const CHAT_KEY = 'musab_chats_v1';
+const CHAT_MAX_CTX = 20;
+let chatData = null, chatBusy = false, chatAbort = null, chatError = '';
+let chatDelId = null, chatDelTimer = null, chatRenameId = null, chatRaf = 0;
+
+function chatLoad(){
+if(chatData) return;
+let d = null;
+try{ d = JSON.parse(lsGet(CHAT_KEY)); }catch(e){}
+if(!d || !Array.isArray(d.chats)) d = {chats:[], activeId:null};
+d.chats = d.chats.filter(c=>c && c.id).map(c=>({
+id:String(c.id), title:String(c.title||''), updated:+c.updated||0,
+messages:(Array.isArray(c.messages)?c.messages:[]).filter(m=>m && (m.role==='user'||m.role==='assistant') && typeof m.content==='string')
+})).sort((a,b)=>b.updated-a.updated);
+if(d.activeId!==null && !d.chats.some(c=>c.id===d.activeId)) d.activeId = d.chats.length ? d.chats[0].id : null;
+if(d.activeId===undefined) d.activeId = d.chats.length ? d.chats[0].id : null;
+chatData = d;
+}
+function chatSave(){ if(chatData) lsSet(CHAT_KEY, JSON.stringify(chatData)); }
+function chatCur(){ return (chatData && chatData.chats.find(c=>c.id===chatData.activeId)) || null; }
+
+function chatOnShow(){ chatLoad(); chatRender(); }
+function chatStop(){ if(chatAbort) chatAbort.abort(); }
+function chatSendOrStop(){ if(chatBusy){ playSound('click'); chatStop(); } else chatSend(); }
+function chatAutoGrow(){
+const i = $('chatInput'); i.style.height = 'auto';
+i.style.height = Math.min(i.scrollHeight, 120) + 'px';
+}
+
+function chatNew(){
+chatLoad(); playSound('click');
+chatStop();
+chatData.activeId = null; chatError = ''; chatRenameId = null;
+chatSave();
+$('chatHist').classList.remove('show');
+chatRender();
+$('chatInput').focus();
+}
+function chatOpen(id){
+chatLoad(); playSound('click');
+chatStop();
+chatData.activeId = id; chatError = ''; chatRenameId = null;
+chatSave();
+$('chatHist').classList.remove('show');
+chatRender();
+}
+function chatToggleHist(){
+chatLoad(); playSound('click');
+const el = $('chatHist');
+el.classList.toggle('show');
+if(el.classList.contains('show')) chatRenderHist();
+}
+function chatDelete(id){
+if(chatDelId !== id){
+chatDelId = id; toast(t('chatDelConfirm'));
+clearTimeout(chatDelTimer);
+chatDelTimer = setTimeout(()=>{ chatDelId = null; chatRenderHist(); }, 3000);
+chatRenderHist();
+return;
+}
+clearTimeout(chatDelTimer); chatDelId = null;
+if(chatData.activeId === id){ chatStop(); chatData.activeId = null; chatError = ''; }
+chatData.chats = chatData.chats.filter(c=>c.id!==id);
+chatSave(); chatRender();
+}
+
+/* ---------- الإرسال ---------- */
+function chatSend(){
+if(chatBusy) return;
+const inp = $('chatInput');
+const text = inp.value.trim();
+if(!text) return;
+chatLoad();
+let chat = chatCur();
+if(!chat){
+chat = {id:'c'+Date.now().toString(36)+rand(100,999), title:Array.from(text).slice(0,30).join(''), updated:Date.now(), messages:[]};
+chatData.chats.unshift(chat); chatData.activeId = chat.id;
+}
+chat.messages.push({role:'user', content:text});
+chat.updated = Date.now();
+inp.value = ''; chatAutoGrow();
+$('chatHist').classList.remove('show');
+playSound('click');
+chatSave();
+chatRun(chat);
+}
+function chatRetry(){
+const chat = chatCur();
+if(chat) chatRun(chat);
+}
+function chatPayload(msgs){
+const arr = msgs.filter(m=>m.content && m.content.trim()).slice(-CHAT_MAX_CTX).map(m=>({role:m.role, content:m.content}));
+while(arr.length && arr[0].role!=='user') arr.shift();
+return arr;
+}
+async function chatRun(chat){
+if(chatBusy) return;
+const msgs = chat.messages;
+if(!msgs.length || msgs[msgs.length-1].role!=='user') return;
+const payload = chatPayload(msgs);
+const reply = {role:'assistant', content:''};
+msgs.push(reply);
+chatBusy = true; chatError = ''; chatAbort = new AbortController();
+chatRender();
+try{
+const res = await fetch(CHAT_URL, {
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({messages:payload}),
+signal:chatAbort.signal
+});
+if(!res.ok) throw new Error('HTTP '+res.status);
+await chatReadStream(res, reply);
+if(!reply.content.trim()) chatError = t('chatEmpty');
+}catch(e){
+if(!(e && e.name==='AbortError')){
+chatError = (typeof navigator!=='undefined' && navigator.onLine===false) ? t('chatOffline') : t('chatError');
+}
+}
+if(!reply.content.trim()){ const i = msgs.indexOf(reply); if(i>-1) msgs.splice(i,1); }
+chat.updated = Date.now();
+chatBusy = false; chatAbort = null;
+chatSave(); chatRender();
+}
+
+/* ---------- قراءة البث (SSE) مع دعم الأجزاء المقسومة ---------- */
+async function chatReadStream(res, reply){
+if(!res.body || !res.body.getReader){ chatConsumeAll(await res.text(), reply); return; }
+const reader = res.body.getReader(), dec = new TextDecoder('utf-8');
+let mode = (res.headers.get('content-type')||'').toLowerCase().includes('event-stream') ? 'sse' : '';
+let buf = '', raw = '';
+function decide(){
+const h = raw.trimStart();
+if(!h) return;
+mode = /^(data:|event:|id:|retry:|:)/.test(h) ? 'sse' : (h[0]==='{' || h[0]==='[') ? 'json' : 'text';
+}
+function feed(chunk){
+if(!mode){ raw += chunk; decide(); if(!mode) return; chunk = raw; raw = ''; }
+if(mode==='sse'){ buf += chunk; buf = chatSSE(buf, reply, false); }
+else if(mode==='json'){ raw += chunk; }
+else chatPush(reply, chunk);
+}
+for(;;){
+const r = await reader.read();
+if(r.done) break;
+feed(dec.decode(r.value, {stream:true}));
+}
+feed(dec.decode());
+if(mode==='sse') chatSSE(buf, reply, true);
+else if(mode==='json') chatConsumeAll(raw, reply);
+else if(!mode && raw.trim()) chatConsumeAll(raw, reply);
+}
+function chatSSE(buf, reply, flush){
+const lines = buf.split(/\r\n|\n|\r/);
+const rest = flush ? '' : lines.pop();
+lines.forEach(l=>chatSSELine(l, reply));
+if(flush && rest) chatSSELine(rest, reply);
+return rest;
+}
+function chatSSELine(line, reply){
+const l = line.trim();
+if(l.indexOf('data:') !== 0) return;
+const p = l.slice(5).trim();
+if(!p || p==='[DONE]') return;
+let o;
+try{ o = JSON.parse(p); }catch(e){ chatPush(reply, p); return; }
+chatPush(reply, chatExtract(o));
+}
+function chatConsumeAll(txt, reply){
+const h = (txt||'').trim();
+if(!h) return;
+if(h.indexOf('data:') === 0){ chatSSE(txt, reply, true); return; }
+try{ chatPush(reply, chatExtract(JSON.parse(h))); }catch(e){ if(e && e.message && e.message.indexOf('JSON')<0 && e.name!=='SyntaxError') throw e; chatPush(reply, h); }
+}
+function chatExtract(o){
+if(typeof o === 'string') return o;
+if(!o || typeof o !== 'object') return '';
+if(o.error) throw new Error(typeof o.error==='string' ? o.error : (o.error.message||'error'));
+const c = o.choices && o.choices[0];
+if(c){
+if(c.delta && typeof c.delta.content==='string') return c.delta.content;
+if(c.message && typeof c.message.content==='string') return c.message.content;
+if(typeof c.text==='string') return c.text;
+}
+for(const k of ['response','content','text','reply','message']) if(typeof o[k]==='string') return o[k];
+return '';
+}
+function chatPush(reply, piece){
+if(!piece) return;
+reply.content += piece;
+if(!chatRaf) chatRaf = requestAnimationFrame(()=>{ chatRaf = 0; chatUpdateLast(); });
+}
+function chatUpdateLast(){
+const box = $('chatMsgs'), chat = chatCur();
+if(!box || !chat || !chatBusy) return;
+const m = chat.messages[chat.messages.length-1];
+const last = box.lastElementChild;
+if(!m || m.role!=='assistant' || !last) return;
+const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+last.textContent = m.content;
+if(near) box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- العرض (نصوص آمنة عبر textContent فقط) ---------- */
+function chatRender(){
+if(!$('chatMsgs')) return;
+chatLoad();
+const box = $('chatMsgs'), chat = chatCur();
+box.textContent = '';
+if(!chat || !chat.messages.length){
+const w = document.createElement('div'); w.className = 'chat-welcome';
+const e = document.createElement('div'); e.className = 'cw-emoji'; e.textContent = '🤖';
+const ti = document.createElement('div'); ti.className = 'cw-title'; ti.textContent = t('chatWelcomeTitle');
+const su = document.createElement('div'); su.textContent = t('chatWelcomeSub');
+w.append(e, ti, su); box.appendChild(w);
+} else {
+chat.messages.forEach((m, i)=>{
+const d = document.createElement('div');
+d.className = 'chat-msg ' + (m.role==='user' ? 'user' : 'bot');
+d.dir = 'auto';
+if(chatBusy && m.role==='assistant' && !m.content && i===chat.messages.length-1){
+const ty = document.createElement('span'); ty.className = 'chat-typing';
+ty.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+d.appendChild(ty);
+} else d.textContent = m.content;
+box.appendChild(d);
+});
+}
+if(chatError){
+const er = document.createElement('div'); er.className = 'chat-msg err';
+const tx = document.createElement('span'); tx.textContent = chatError; er.appendChild(tx);
+const lastM = chat && chat.messages[chat.messages.length-1];
+if(!chatBusy && lastM && lastM.role==='user'){
+const rb = document.createElement('button'); rb.className = 'chat-retry'; rb.textContent = t('chatRetry');
+rb.onclick = ()=>{ playSound('click'); chatRetry(); };
+er.appendChild(rb);
+}
+box.appendChild(er);
+}
+box.scrollTop = box.scrollHeight;
+const sb = $('chatSendBtn');
+sb.textContent = chatBusy ? t('chatStopBtn') : t('chatSendBtn');
+sb.classList.toggle('stop', chatBusy);
+if($('chatHist').classList.contains('show')) chatRenderHist();
+}
+function chatRenderHist(){
+chatLoad();
+const el = $('chatHist'); el.textContent = '';
+const list = [...chatData.chats].sort((a,b)=>b.updated-a.updated);
+if(!list.length){
+const e = document.createElement('div'); e.className = 'chat-empty-hist'; e.textContent = t('chatNoHist');
+el.appendChild(e); return;
+}
+list.forEach(c=>{
+const row = document.createElement('div');
+row.className = 'chat-item' + (c.id===chatData.activeId ? ' active' : '');
+if(chatRenameId === c.id){
+const inp = document.createElement('input');
+inp.className = 'chat-rename'; inp.maxLength = 60; inp.value = c.title || t('chatUntitled');
+let done = false;
+const commit = ()=>{
+if(done) return; done = true;
+const v = inp.value.trim();
+if(v) c.title = v;
+chatRenameId = null; chatSave(); chatRenderHist();
+};
+inp.addEventListener('keydown', e=>{
+if(e.key==='Enter'){ e.preventDefault(); commit(); }
+else if(e.key==='Escape'){ done = true; chatRenameId = null; chatRenderHist(); }
+});
+inp.addEventListener('blur', commit);
+inp.addEventListener('click', e=>e.stopPropagation());
+row.appendChild(inp);
+el.appendChild(row);
+setTimeout(()=>{ inp.focus(); inp.select(); }, 0);
+return;
+}
+const ti = document.createElement('div'); ti.className = 'chat-item-title'; ti.dir = 'auto';
+ti.textContent = c.title || t('chatUntitled');
+const rn = document.createElement('button'); rn.className = 'chat-item-btn'; rn.textContent = '✏️';
+rn.title = t('chatRenameT'); rn.setAttribute('aria-label', t('chatRenameT'));
+rn.onclick = e=>{ e.stopPropagation(); chatRenameId = c.id; chatRenderHist(); };
+const dl = document.createElement('button');
+dl.className = 'chat-item-btn' + (chatDelId===c.id ? ' armed' : '');
+dl.textContent = chatDelId===c.id ? '✓' : '🗑️';
+dl.title = t('chatDeleteT'); dl.setAttribute('aria-label', t('chatDeleteT'));
+dl.onclick = e=>{ e.stopPropagation(); chatDelete(c.id); };
+row.append(ti, rn, dl);
+row.onclick = ()=>chatOpen(c.id);
+el.appendChild(row);
+});
+}
+$('chatInput').addEventListener('keydown', e=>{
+if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); chatSend(); }
+});
+$('chatInput').addEventListener('input', chatAutoGrow);
+window.addEventListener('pagehide', ()=>{ if(chatBusy) chatSave(); });
+
+/* =====================================================
+التشغيل
+===================================================== */
+$('studentNameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') createAccount(); });
+(function init(){
+const saved = loadState();
+if(saved){
+state = saved;
+applySettings();
+setTimeout(()=>{ if(!$('app').classList.contains('active')) enterApp(); }, 700);
+} else {
+applySettings();
+}
+})();
+</script>
+</body>
+</html>
