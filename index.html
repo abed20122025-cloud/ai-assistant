@@ -48,7 +48,7 @@ input{font-family:'Cairo',sans-serif}
 .modal-btn:active{transform:scale(.97)}
 
 /* ===== الهيكل العام ===== */
-#app{display:none;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#app{display:none;min-height:100vh;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 #app.active{display:block}
 .topbar{position:sticky;top:0;z-index:100;background:var(--card);padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);border-bottom:1px solid var(--border)}
 .topbar-school{font-size:13px;font-weight:800;color:var(--primary);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -254,28 +254,61 @@ input{font-family:'Cairo',sans-serif}
 @keyframes chestFlash{0%{opacity:1}100%{opacity:0}}
 .confetti{position:fixed;width:10px;height:10px;z-index:1400;pointer-events:none;border-radius:2px}
 
-/* ===== المساعد الذكي (الدردشة) ===== */
-.chat-wrap{display:flex;flex-direction:column;gap:10px}
-.chat-bar{display:flex;align-items:center;gap:8px}
-.chat-bar .page-title{flex:1;min-width:0;margin:0;font-size:20px}
-.chat-icon-btn{height:40px;padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--border);color:var(--text);font-weight:800;font-size:13px;white-space:nowrap;transition:transform .15s}
-.chat-icon-btn:active{transform:scale(.95)}
-.chat-history{display:none;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:8px;max-height:260px;overflow-y:auto}
-.chat-history.show{display:block}
+/* ===== مصعب: المساعد الذكي العائم ===== */
+.mw-fab{position:fixed;left:14px;bottom:calc(98px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(37,99,235,.45);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;font-weight:900;font-size:13px;transition:transform .2s}
+.mw-fab:hover{transform:translateY(-3px) scale(1.05)}
+.mw-fab:active{transform:scale(.92)}
+.mw-fab .mw-fab-ico{font-size:20px}
+.mw-fab.busy::after{content:'';position:absolute;top:0;right:0;width:15px;height:15px;border-radius:50%;background:#22c55e;border:2px solid #fff;animation:pulse 1.2s infinite}
+.mw{position:fixed;left:14px;bottom:calc(168px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 28px));height:min(640px,calc(100vh - 190px));height:min(640px,calc(100dvh - 190px));z-index:900;display:none;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow-lg);overflow:hidden}
+.mw.open{display:flex;animation:mwIn .25s ease}
+@keyframes mwIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+.mw.max{inset:10px;width:auto;height:auto}
+.mw.min{inset:auto auto calc(168px + env(safe-area-inset-bottom)) 14px;width:min(300px,calc(100vw - 28px));height:auto}
+.mw.min .mw-body{display:none}
+.mw.min .mw-head{cursor:pointer}
+.mw-head{display:flex;align-items:center;gap:6px;padding:10px;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;flex-shrink:0}
+.mw-hbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s}
+.mw-hbtn:hover{background:rgba(255,255,255,.32)}
+.mw-hbtn svg{width:18px;height:18px}
+.mw.max .ic-max,.mw:not(.max) .ic-rest{display:none}
+.mw-avatar{width:38px;height:38px;border-radius:50%;background:#fff;color:#1d4ed8;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mw-title{flex:1;min-width:0;line-height:1.25}
+.mw-title b{display:block;font-size:17px;font-weight:900}
+.mw-title small{display:block;font-size:11px;opacity:.9;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-body{flex:1;min-height:0;display:flex;position:relative}
+.mw-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.mw-scrim{display:none;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:2}
+.mw-side{display:none;flex-direction:column;position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(270px,82%);background:var(--card);border-inline-end:1px solid var(--border);box-shadow:var(--shadow-lg);z-index:3}
+.mw.side-open .mw-scrim{display:block}
+.mw.side-open .mw-side{display:flex}
+.mw-side-head{padding:10px;border-bottom:1px solid var(--border);font-weight:900;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.mw-newbtn{width:100%;padding:10px;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:14px}
+.mw-list{flex:1;overflow-y:auto;padding:8px}
 .chat-item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;cursor:pointer}
 .chat-item:hover{background:var(--bg)}
-.chat-item.active{background:rgba(37,99,235,.12)}
+.chat-item.active{background:rgba(37,99,235,.14)}
 .chat-item-title{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-item-btn{width:32px;height:32px;border-radius:10px;background:var(--bg);font-size:14px;flex-shrink:0;color:var(--text)}
 .chat-item-btn.armed{background:var(--danger);color:#fff}
 .chat-rename{flex:1;min-width:0;padding:6px 10px;border-radius:10px;border:2px solid var(--primary);background:var(--bg);color:var(--text);font-weight:700;font-size:14px;outline:none}
 .chat-empty-hist{text-align:center;color:var(--text2);font-size:13px;padding:14px}
-.chat-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:320px;overflow:hidden}
-.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.chat-msg{max-width:88%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.8;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext}
-.chat-msg.user{align-self:flex-start;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;border-end-start-radius:6px}
-.chat-msg.bot{align-self:flex-end;background:var(--bg);border:1px solid var(--border);border-end-end-radius:6px}
-.chat-msg.err{align-self:stretch;max-width:100%;background:rgba(220,38,38,.1);border:1px solid var(--danger);color:var(--danger);font-weight:700;white-space:normal;display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:14px}
+.mw-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:12px}
+.mw-row{display:flex;flex-direction:column;gap:4px;max-width:92%;min-width:0}
+.mw-row.user{align-self:flex-start;align-items:flex-start}
+.mw-row.bot{align-self:flex-end;align-items:flex-end}
+.mw-bubble{padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.8;word-break:break-word;max-width:100%;min-width:0;unicode-bidi:plaintext}
+.mw-row.user .mw-bubble{background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;border-end-start-radius:6px}
+.mw-row.bot .mw-bubble{background:var(--bg);border:1px solid var(--border);border-end-end-radius:6px}
+.mw-txt{white-space:pre-wrap}
+.mw-ic{background:rgba(100,116,139,.22);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;direction:ltr;unicode-bidi:isolate}
+.mw-code{margin:8px 0;border-radius:12px;overflow:hidden;background:#0f172a;color:#e2e8f0;direction:ltr;text-align:left}
+.mw-code-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#1e293b;font-size:11px;color:#94a3b8;font-weight:800}
+.mw-code pre{margin:0;padding:10px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre}
+.mw-copy{background:rgba(255,255,255,.12);color:#e2e8f0;border-radius:8px;padding:3px 10px;font-size:11px;font-weight:800}
+.mw-act{background:transparent;color:var(--text2);font-size:12px;font-weight:800;padding:2px 8px;border-radius:8px;border:1px solid var(--border)}
+.mw-act:hover{color:var(--primary);border-color:var(--primary)}
+.mw-err{align-self:stretch;max-width:100%;background:rgba(220,38,38,.1);border:1px solid var(--danger);color:var(--danger);font-weight:700;border-radius:14px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .chat-retry{background:var(--danger);color:#fff;border-radius:10px;padding:5px 12px;font-weight:800;font-size:12px}
 .chat-typing{display:inline-flex;gap:4px;align-items:center;height:22px}
 .chat-typing i{width:7px;height:7px;border-radius:50%;background:var(--text2);animation:chatDot 1.2s infinite}
@@ -285,13 +318,23 @@ input{font-family:'Cairo',sans-serif}
 .chat-welcome{margin:auto;text-align:center;color:var(--text2);padding:20px;font-size:13px}
 .chat-welcome .cw-emoji{font-size:48px}
 .chat-welcome .cw-title{font-weight:900;font-size:17px;color:var(--text);margin:8px 0 4px}
-.chat-input-row{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--border)}
+.mw-input-row{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid var(--border);flex-shrink:0}
 .chat-input{flex:1;min-width:0;resize:none;max-height:120px;padding:11px 14px;border-radius:16px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;font-size:15px;line-height:1.6;outline:none}
 .chat-input:focus{border-color:var(--primary)}
-.chat-send{height:46px;min-width:70px;padding:0 16px;border-radius:16px;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;font-weight:800;font-size:14px;transition:transform .15s}
+.chat-send{height:46px;min-width:74px;padding:0 16px;border-radius:16px;background:linear-gradient(135deg,var(--primary),#0ea5e9);color:#fff;font-weight:800;font-size:14px;transition:transform .15s}
 .chat-send:active{transform:scale(.95)}
 .chat-send.stop{background:var(--danger)}
-.chat-note{font-size:11px;color:var(--text2);text-align:center}
+.mw-note{font-size:10.5px;color:var(--text2);text-align:center;padding:0 10px 8px;flex-shrink:0}
+@media(min-width:760px){
+.mw.max .mw-side{display:flex;position:static;box-shadow:none;width:270px;flex-shrink:0}
+.mw.max .mw-scrim{display:none!important}
+.mw.max #mwMenuBtn{display:none}
+.mw.max .mw-msgs{padding-inline:max(14px,calc((100% - 820px)/2))}
+}
+@media(max-width:600px){
+.mw{left:8px;right:8px;top:calc(8px + var(--vvt,0px));bottom:auto;width:auto;height:calc(var(--vvh,100dvh) - 16px);border-radius:20px}
+#mwMaxBtn{display:none}
+}
 
 @media(max-width:400px){
 .answers-grid{grid-template-columns:1fr}
@@ -503,23 +546,32 @@ input{font-family:'Cairo',sans-serif}
 </div>
 </div>
 
-<!-- المساعد الذكي -->
-<div class="page" id="page-chat">
-<div class="chat-wrap">
-<div class="chat-bar">
-<div class="page-title" data-i18n="chatTitle">🤖 المساعد الذكي</div>
-<button class="chat-icon-btn" onclick="chatToggleHist()" data-i18n="chatHistory">📚 المحادثات</button>
-<button class="chat-icon-btn" onclick="chatNew()" data-i18n="chatNew">➕ جديدة</button>
+<!-- مصعب: المساعد الذكي العائم -->
+<button class="mw-fab" id="mwFab" onclick="mwFabClick()" aria-expanded="false"><span class="mw-fab-ico">🤖</span><span data-i18n="chatName">مصعب</span></button>
+<div class="mw" id="mw" role="dialog" aria-modal="false" aria-labelledby="mwName">
+<div class="mw-head" onclick="mwHeadClick(event)">
+<button class="mw-hbtn" id="mwMenuBtn" onclick="mwToggleSide()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="mw-avatar" data-i18n="chatAv">م</div>
+<div class="mw-title"><b id="mwName" data-i18n="chatName">مصعب</b><small id="mwStatus">مساعدك الذكي</small></div>
+<button class="mw-hbtn" id="mwNewBtn" onclick="chatNew()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="mw-hbtn" id="mwMinBtn" onclick="mwMinimize()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+<button class="mw-hbtn" id="mwMaxBtn" onclick="mwMaxToggle()"><svg class="ic-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><svg class="ic-rest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="9" width="11" height="11" rx="2"/><path d="M9 9V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg></button>
+<button class="mw-hbtn" id="mwCloseBtn" onclick="mwClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
-<div class="chat-history" id="chatHist"></div>
-<div class="chat-box">
-<div class="chat-messages" id="chatMsgs" aria-live="polite"></div>
-<div class="chat-input-row">
+<div class="mw-body">
+<div class="mw-scrim" onclick="mwToggleSide()"></div>
+<div class="mw-side">
+<div class="mw-side-head"><span data-i18n="chatHistTitle">📚 المحادثات</span><button class="mw-newbtn" onclick="chatNew()" data-i18n="chatNewFull">➕ محادثة جديدة</button></div>
+<div class="mw-list" id="chatHist"></div>
+</div>
+<div class="mw-main">
+<div class="mw-msgs" id="chatMsgs" aria-live="polite"></div>
+<div class="mw-input-row">
 <textarea class="chat-input" id="chatInput" rows="1" maxlength="2000" dir="auto" data-i18n-ph="chatPlaceholder" placeholder="اكتب سؤالك هنا..."></textarea>
 <button class="chat-send" id="chatSendBtn" onclick="chatSendOrStop()">إرسال</button>
 </div>
+<div class="mw-note" data-i18n="chatNote">مصعب للتعلّم فقط ولا يمنح جواهر أو جولد</div>
 </div>
-<div class="chat-note" data-i18n="chatNote">المساعد للتعلّم فقط ولا يمنح جواهر أو جولد</div>
 </div>
 </div>
 
@@ -528,7 +580,6 @@ input{font-family:'Cairo',sans-serif}
 <div class="nav-item active" data-page="home" onclick="goTo('home')"><div class="nav-icon">🏠</div><div class="nav-label" data-i18n="navHome">الرئيسية</div></div>
 <div class="nav-item" data-page="games" onclick="goTo('games')"><div class="nav-icon">🎮</div><div class="nav-label" data-i18n="navGames">الألعاب</div></div>
 <div class="nav-item" data-page="tasks" onclick="goTo('tasks')"><div class="nav-icon">📋</div><div class="nav-label" data-i18n="navTasks">المهام</div></div>
-<div class="nav-item" data-page="chat" onclick="goTo('chat')"><div class="nav-icon">🤖</div><div class="nav-label" data-i18n="navChat">المساعد</div></div>
 <div class="nav-item" data-page="account" onclick="goTo('account')"><div class="nav-icon">👤</div><div class="nav-label" data-i18n="navAccount">الحساب</div></div>
 </div>
 </div>
@@ -733,13 +784,16 @@ gIslamic:'لعبة التربية الإسلامية', gIslamicFull:'لعبة ا
 gIslamicD:'أركان الإسلام والسيرة والقرآن والأخلاق', gameIslamic:'🕌 التربية الإسلامية',
 task_isl3_n:'مهمة التربية الإسلامية', task_isl3_d:'حل 3 أسئلة صحيحة في لعبة التربية الإسلامية',
 task_isl5_n:'تحدي التربية الإسلامية', task_isl5_d:'حل 5 أسئلة صحيحة في لعبة التربية الإسلامية',
-navChat:'المساعد', chatTitle:'🤖 المساعد الذكي', chatNew:'➕ جديدة', chatHistory:'📚 المحادثات',
-chatPlaceholder:'اكتب سؤالك هنا...', chatSendBtn:'إرسال ➤', chatStopBtn:'⏹ إيقاف',
-chatWelcomeTitle:'أهلًا! أنا مساعدك الذكي', chatWelcomeSub:'اسألني عن دروسك وواجباتك وأي شيء تحب أن تتعلمه',
-chatNote:'المساعد للتعلّم فقط ولا يمنح جواهر أو جولد', chatNoHist:'لا توجد محادثات سابقة', chatUntitled:'محادثة جديدة',
+chatName:'مصعب', chatAv:'م', chatSub:'مساعدك الذكي', chatTyping:'يكتب الآن…',
+chatHistTitle:'📚 المحادثات', chatNewFull:'➕ محادثة جديدة', chatNewT:'محادثة جديدة', chatMenuT:'سجل المحادثات',
+chatMinT:'تصغير', chatMaxT:'تكبير', chatRestoreT:'استعادة الحجم', chatCloseT:'إغلاق',
+chatPlaceholder:'اكتب سؤالك لمصعب...', chatSendBtn:'إرسال ➤', chatStopBtn:'⏹ إيقاف',
+chatWelcomeTitle:'أهلًا! أنا مصعب 👋', chatWelcomeSub:'اسألني عن دروسك وواجباتك وأي شيء تحب أن تتعلمه',
+chatNote:'مصعب للتعلّم فقط ولا يمنح جواهر أو جولد', chatNoHist:'لا توجد محادثات سابقة', chatUntitled:'محادثة جديدة',
 chatRenameT:'إعادة تسمية', chatDeleteT:'حذف', chatDelConfirm:'اضغط مرة أخرى لحذف المحادثة',
-chatError:'⚠️ تعذّر الاتصال بالمساعد. تحقق من الإنترنت وحاول مرة أخرى.', chatOffline:'⚠️ لا يوجد اتصال بالإنترنت.',
-chatEmpty:'⚠️ لم يصل رد من المساعد. حاول مرة أخرى.', chatRetry:'🔁 إعادة المحاولة'
+chatError:'⚠️ تعذّر الاتصال بمصعب. تحقق من الإنترنت وحاول مرة أخرى.', chatOffline:'⚠️ لا يوجد اتصال بالإنترنت.',
+chatEmpty:'⚠️ لم يصل رد من مصعب. حاول مرة أخرى.', chatRetry:'🔁 إعادة المحاولة',
+chatCopy:'📋 نسخ الإجابة', chatCopyCode:'نسخ الكود', chatCopied:'✓ تم النسخ'
 },
 en:{
 splashTitle:'Student App', schoolFull:'Musab bin Umair Basic School for Boys', schoolFullIcon:'🏫 Musab bin Umair Basic School for Boys',
@@ -806,13 +860,16 @@ gIslamic:'Islamic Education Game', gIslamicFull:'Islamic Education Game', qIslam
 gIslamicD:'Pillars of Islam, the Seerah, the Quran and manners', gameIslamic:'🕌 Islamic Education',
 task_isl3_n:'Islamic Education Task', task_isl3_d:'Answer 3 questions correctly in the Islamic Education game',
 task_isl5_n:'Islamic Education Challenge', task_isl5_d:'Answer 5 questions correctly in the Islamic Education game',
-navChat:'Assistant', chatTitle:'🤖 AI Assistant', chatNew:'➕ New', chatHistory:'📚 Chats',
-chatPlaceholder:'Type your question here...', chatSendBtn:'Send ➤', chatStopBtn:'⏹ Stop',
-chatWelcomeTitle:'Hi! I’m your smart assistant', chatWelcomeSub:'Ask me about your lessons, homework or anything you want to learn',
-chatNote:'The assistant is for learning only and never gives gems or gold', chatNoHist:'No previous chats', chatUntitled:'New chat',
+chatName:'Musab', chatAv:'M', chatSub:'Your smart assistant', chatTyping:'Typing…',
+chatHistTitle:'📚 Chats', chatNewFull:'➕ New chat', chatNewT:'New chat', chatMenuT:'Chat history',
+chatMinT:'Minimize', chatMaxT:'Maximize', chatRestoreT:'Restore size', chatCloseT:'Close',
+chatPlaceholder:'Ask Musab anything...', chatSendBtn:'Send ➤', chatStopBtn:'⏹ Stop',
+chatWelcomeTitle:'Hi! I’m Musab 👋', chatWelcomeSub:'Ask me about your lessons, homework or anything you want to learn',
+chatNote:'Musab is for learning only and never gives gems or gold', chatNoHist:'No previous chats', chatUntitled:'New chat',
 chatRenameT:'Rename', chatDeleteT:'Delete', chatDelConfirm:'Tap again to delete this chat',
-chatError:'⚠️ Could not reach the assistant. Check your internet and try again.', chatOffline:'⚠️ You are offline.',
-chatEmpty:'⚠️ No reply came back. Please try again.', chatRetry:'🔁 Retry'
+chatError:'⚠️ Could not reach Musab. Check your internet and try again.', chatOffline:'⚠️ You are offline.',
+chatEmpty:'⚠️ No reply came back. Please try again.', chatRetry:'🔁 Retry',
+chatCopy:'📋 Copy answer', chatCopyCode:'Copy code', chatCopied:'✓ Copied'
 }
 };
 function curLang(){ return state ? state.settings.lang : 'ar'; }
@@ -991,7 +1048,6 @@ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
 $('page-'+page).classList.add('active');
 document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.page===page));
 if(page==='tasks') renderTasks();
-if(page==='chat') chatOnShow();
 window.scrollTo({top:0});
 }
 
@@ -1624,8 +1680,8 @@ if(mq.addEventListener) mq.addEventListener('change', onMq); else if(mq.addListe
 }catch(e){}
 
 /* =====================================================
-المساعد الذكي — Cloudflare Worker + بث SSE
-(لا يلمس الجواهر أو الجولد أو XP إطلاقًا)
+مصعب — المساعد الذكي العائم (Cloudflare Worker + بث SSE)
+— لا يلمس الجواهر أو الجولد أو XP إطلاقًا
 ===================================================== */
 const CHAT_URL = 'https://shiny-truth-0430abed-ai-assistant.abed2012-2025.workers.dev/';
 const CHAT_KEY = 'musab_chats_v1';
@@ -1649,36 +1705,70 @@ chatData = d;
 function chatSave(){ if(chatData) lsSet(CHAT_KEY, JSON.stringify(chatData)); }
 function chatCur(){ return (chatData && chatData.chats.find(c=>c.id===chatData.activeId)) || null; }
 
-function chatOnShow(){ chatLoad(); chatRender(); }
-function chatStop(){ if(chatAbort) chatAbort.abort(); }
+/* ---------- النافذة العائمة ---------- */
+function mwIsOpen(){ return $('mw').classList.contains('open'); }
+function mwOpen(){
+chatLoad();
+const w = $('mw');
+w.classList.add('open'); w.classList.remove('min');
+$('mwFab').setAttribute('aria-expanded','true');
+chatRender();
+if(window.matchMedia && matchMedia('(hover:hover)').matches) $('chatInput').focus();
+}
+function mwClose(){
+$('mw').classList.remove('open','min','side-open');
+$('mwFab').setAttribute('aria-expanded','false');
+playSound('click');
+}
+function mwMinimize(){
+const w = $('mw'); playSound('click');
+w.classList.add('min'); w.classList.remove('side-open');
+}
+function mwRestore(){
+$('mw').classList.remove('min');
+const b = $('chatMsgs'); b.scrollTop = b.scrollHeight;
+}
+function mwMaxToggle(){
+const w = $('mw'); playSound('click');
+w.classList.remove('min');
+w.classList.toggle('max');
+chatLabels();
+const b = $('chatMsgs'); b.scrollTop = b.scrollHeight;
+}
+function mwToggleSide(){ playSound('click'); $('mw').classList.toggle('side-open'); }
+function mwFabClick(){
+playSound('click');
+const w = $('mw');
+if(!w.classList.contains('open')) mwOpen();
+else if(w.classList.contains('min')) mwRestore();
+else mwClose();
+}
+function mwHeadClick(e){
+if($('mw').classList.contains('min') && !e.target.closest('button')) mwRestore();
+}
+
 function chatSendOrStop(){ if(chatBusy){ playSound('click'); chatStop(); } else chatSend(); }
+function chatStop(){ if(chatAbort) chatAbort.abort(); }
 function chatAutoGrow(){
 const i = $('chatInput'); i.style.height = 'auto';
 i.style.height = Math.min(i.scrollHeight, 120) + 'px';
 }
-
 function chatNew(){
 chatLoad(); playSound('click');
 chatStop();
 chatData.activeId = null; chatError = ''; chatRenameId = null;
 chatSave();
-$('chatHist').classList.remove('show');
+$('mw').classList.remove('side-open','min');
 chatRender();
-$('chatInput').focus();
+if(window.matchMedia && matchMedia('(hover:hover)').matches) $('chatInput').focus();
 }
 function chatOpen(id){
 chatLoad(); playSound('click');
 chatStop();
 chatData.activeId = id; chatError = ''; chatRenameId = null;
 chatSave();
-$('chatHist').classList.remove('show');
+$('mw').classList.remove('side-open');
 chatRender();
-}
-function chatToggleHist(){
-chatLoad(); playSound('click');
-const el = $('chatHist');
-el.classList.toggle('show');
-if(el.classList.contains('show')) chatRenderHist();
 }
 function chatDelete(id){
 if(chatDelId !== id){
@@ -1692,6 +1782,22 @@ clearTimeout(chatDelTimer); chatDelId = null;
 if(chatData.activeId === id){ chatStop(); chatData.activeId = null; chatError = ''; }
 chatData.chats = chatData.chats.filter(c=>c.id!==id);
 chatSave(); chatRender();
+}
+
+/* ---------- نسخ ---------- */
+function chatCopy(text, btn){
+const lbl = btn.dataset.lbl || btn.textContent;
+btn.dataset.lbl = lbl;
+const done = ()=>{ btn.textContent = t('chatCopied'); setTimeout(()=>{ btn.textContent = lbl; }, 1500); };
+const fb = ()=>{
+const ta = document.createElement('textarea');
+ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+document.body.appendChild(ta); ta.select();
+try{ if(document.execCommand('copy')) done(); }catch(e){}
+document.body.removeChild(ta);
+};
+if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fb);
+else fb();
 }
 
 /* ---------- الإرسال ---------- */
@@ -1709,7 +1815,7 @@ chatData.chats.unshift(chat); chatData.activeId = chat.id;
 chat.messages.push({role:'user', content:text});
 chat.updated = Date.now();
 inp.value = ''; chatAutoGrow();
-$('chatHist').classList.remove('show');
+$('mw').classList.remove('side-open');
 playSound('click');
 chatSave();
 chatRun(chat);
@@ -1800,7 +1906,9 @@ function chatConsumeAll(txt, reply){
 const h = (txt||'').trim();
 if(!h) return;
 if(h.indexOf('data:') === 0){ chatSSE(txt, reply, true); return; }
-try{ chatPush(reply, chatExtract(JSON.parse(h))); }catch(e){ if(e && e.message && e.message.indexOf('JSON')<0 && e.name!=='SyntaxError') throw e; chatPush(reply, h); }
+let o;
+try{ o = JSON.parse(h); }catch(e){ chatPush(reply, h); return; }
+chatPush(reply, chatExtract(o));
 }
 function chatExtract(o){
 if(typeof o === 'string') return o;
@@ -1826,16 +1934,97 @@ if(!box || !chat || !chatBusy) return;
 const m = chat.messages[chat.messages.length-1];
 const last = box.lastElementChild;
 if(!m || m.role!=='assistant' || !last) return;
+const b = last.querySelector('.mw-bubble');
+if(!b) return;
 const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
-last.textContent = m.content;
+chatFill(b, m.content);
 if(near) box.scrollTop = box.scrollHeight;
 }
 
-/* ---------- العرض (نصوص آمنة عبر textContent فقط) ---------- */
+/* ---------- العرض الآمن (بدون innerHTML إطلاقًا) ---------- */
+function chatInline(parent, s){
+const re = /(\*\*[^*\n]+\*\*|`[^`\n]+`)/g;
+let last = 0, m;
+while((m = re.exec(s))){
+if(m.index > last) parent.append(s.slice(last, m.index));
+const tok = m[0];
+if(tok[0] === '`'){ const c = document.createElement('code'); c.className = 'mw-ic'; c.textContent = tok.slice(1,-1); parent.append(c); }
+else { const b = document.createElement('strong'); b.textContent = tok.slice(2,-2); parent.append(b); }
+last = re.lastIndex;
+}
+if(last < s.length) parent.append(s.slice(last));
+}
+function chatTextBlock(el, txt){
+const tr = txt.replace(/^\n+|\n+$/g, '');
+if(!tr) return;
+const d = document.createElement('div'); d.className = 'mw-txt';
+tr.split('\n').forEach((line, i)=>{
+if(i) d.append('\n');
+const h = /^#{1,4}\s+(.*)$/.exec(line);
+if(h){ const st = document.createElement('strong'); chatInline(st, h[1]); d.appendChild(st); }
+else chatInline(d, line.replace(/^(\s*)[-*]\s+/, '$1• '));
+});
+el.appendChild(d);
+}
+function chatCodeBlock(el, lang, code){
+const box = document.createElement('div'); box.className = 'mw-code';
+const head = document.createElement('div'); head.className = 'mw-code-head';
+const l = document.createElement('span'); l.textContent = lang || 'code';
+const cb = document.createElement('button'); cb.className = 'mw-copy'; cb.textContent = t('chatCopyCode');
+cb.onclick = ()=>chatCopy(code, cb);
+head.append(l, cb);
+const pre = document.createElement('pre'); const c = document.createElement('code'); c.textContent = code;
+pre.appendChild(c);
+box.append(head, pre);
+el.appendChild(box);
+}
+function chatFill(el, text){
+el.textContent = '';
+const re = /```([^\n`]*)\n?([\s\S]*?)(```|$)/g;
+let last = 0, m;
+while((m = re.exec(text))){
+if(m.index > last) chatTextBlock(el, text.slice(last, m.index));
+chatCodeBlock(el, m[1].trim(), m[2].replace(/\n$/, ''));
+last = re.lastIndex;
+if(m[3] === '') break;
+}
+if(last < text.length) chatTextBlock(el, text.slice(last));
+}
+function chatRow(m, streaming){
+const row = document.createElement('div');
+row.className = 'mw-row ' + (m.role==='user' ? 'user' : 'bot');
+const b = document.createElement('div'); b.className = 'mw-bubble'; b.dir = 'auto';
+if(m.role === 'user'){
+const x = document.createElement('div'); x.className = 'mw-txt'; x.textContent = m.content; b.appendChild(x);
+} else if(streaming && !m.content){
+const ty = document.createElement('span'); ty.className = 'chat-typing';
+ty.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+b.appendChild(ty);
+} else chatFill(b, m.content);
+row.appendChild(b);
+if(m.role==='assistant' && !streaming && m.content){
+const a = document.createElement('button'); a.className = 'mw-act'; a.textContent = t('chatCopy');
+a.onclick = ()=>chatCopy(m.content, a);
+row.appendChild(a);
+}
+return row;
+}
+function chatLabels(){
+const w = $('mw');
+const set = (id, key)=>{ const e = $(id); if(e){ e.title = t(key); e.setAttribute('aria-label', t(key)); } };
+set('mwMenuBtn','chatMenuT'); set('mwNewBtn','chatNewT'); set('mwMinBtn','chatMinT'); set('mwCloseBtn','chatCloseT');
+set('mwMaxBtn', w.classList.contains('max') ? 'chatRestoreT' : 'chatMaxT');
+$('mwStatus').textContent = chatBusy ? t('chatTyping') : t('chatSub');
+$('mwFab').classList.toggle('busy', chatBusy);
+const sb = $('chatSendBtn');
+sb.textContent = chatBusy ? t('chatStopBtn') : t('chatSendBtn');
+sb.classList.toggle('stop', chatBusy);
+}
 function chatRender(){
-if(!$('chatMsgs')) return;
+const box = $('chatMsgs');
+if(!box) return;
 chatLoad();
-const box = $('chatMsgs'), chat = chatCur();
+const chat = chatCur();
 box.textContent = '';
 if(!chat || !chat.messages.length){
 const w = document.createElement('div'); w.className = 'chat-welcome';
@@ -1844,20 +2033,11 @@ const ti = document.createElement('div'); ti.className = 'cw-title'; ti.textCont
 const su = document.createElement('div'); su.textContent = t('chatWelcomeSub');
 w.append(e, ti, su); box.appendChild(w);
 } else {
-chat.messages.forEach((m, i)=>{
-const d = document.createElement('div');
-d.className = 'chat-msg ' + (m.role==='user' ? 'user' : 'bot');
-d.dir = 'auto';
-if(chatBusy && m.role==='assistant' && !m.content && i===chat.messages.length-1){
-const ty = document.createElement('span'); ty.className = 'chat-typing';
-ty.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
-d.appendChild(ty);
-} else d.textContent = m.content;
-box.appendChild(d);
-});
+const n = chat.messages.length;
+chat.messages.forEach((m, i)=>box.appendChild(chatRow(m, chatBusy && i===n-1 && m.role==='assistant')));
 }
 if(chatError){
-const er = document.createElement('div'); er.className = 'chat-msg err';
+const er = document.createElement('div'); er.className = 'mw-err';
 const tx = document.createElement('span'); tx.textContent = chatError; er.appendChild(tx);
 const lastM = chat && chat.messages[chat.messages.length-1];
 if(!chatBusy && lastM && lastM.role==='user'){
@@ -1868,10 +2048,8 @@ er.appendChild(rb);
 box.appendChild(er);
 }
 box.scrollTop = box.scrollHeight;
-const sb = $('chatSendBtn');
-sb.textContent = chatBusy ? t('chatStopBtn') : t('chatSendBtn');
-sb.classList.toggle('stop', chatBusy);
-if($('chatHist').classList.contains('show')) chatRenderHist();
+chatLabels();
+chatRenderHist();
 }
 function chatRenderHist(){
 chatLoad();
@@ -1895,6 +2073,7 @@ if(v) c.title = v;
 chatRenameId = null; chatSave(); chatRenderHist();
 };
 inp.addEventListener('keydown', e=>{
+e.stopPropagation();
 if(e.key==='Enter'){ e.preventDefault(); commit(); }
 else if(e.key==='Escape'){ done = true; chatRenameId = null; chatRenderHist(); }
 });
@@ -1924,7 +2103,15 @@ $('chatInput').addEventListener('keydown', e=>{
 if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); chatSend(); }
 });
 $('chatInput').addEventListener('input', chatAutoGrow);
+document.addEventListener('keydown', e=>{
+if(e.key==='Escape' && mwIsOpen() && chatRenameId===null && !$('mw').classList.contains('min')) mwClose();
+});
 window.addEventListener('pagehide', ()=>{ if(chatBusy) chatSave(); });
+if(window.visualViewport){
+const vv = window.visualViewport;
+const upd = ()=>{ const r = document.documentElement.style; r.setProperty('--vvh', vv.height+'px'); r.setProperty('--vvt', vv.offsetTop+'px'); };
+vv.addEventListener('resize', upd); vv.addEventListener('scroll', upd); upd();
+}
 
 /* =====================================================
 التشغيل
